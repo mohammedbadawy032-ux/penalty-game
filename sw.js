@@ -13,7 +13,6 @@ function setupHiDPI() {
 setupHiDPI();
 window.addEventListener('resize', setupHiDPI);
 
-// === حماية localStorage ===
 function safeStorageGet(key, fallback) {
   try {
     const val = localStorage.getItem(key);
@@ -52,6 +51,7 @@ const startBtn = document.getElementById('startBtn');
 const shareBtn = document.getElementById('shareBtn');
 const clearStatsBtn = document.getElementById('clearStatsBtn');
 const restartBtn = document.getElementById('restartBtn');
+const menuBtn = document.getElementById('menuBtn');
 const themeBtn = document.getElementById('themeBtn');
 const muteBtn = document.getElementById('muteBtn');
 const installBtn = document.getElementById('installBtn');
@@ -67,6 +67,23 @@ function initAudio() {
   if (audioCtx.state === 'suspended') {
     audioCtx.resume();
   }
+}
+
+function playTone(type, freqStart, freqEnd, duration, gainVal) {
+  if (isMuted) return;
+  initAudio();
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freqStart, now);
+  if (freqEnd) osc.frequency.exponentialRampToValueAtTime(freqEnd, now + duration);
+  gain.gain.setValueAtTime(gainVal, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + duration + 0.01);
 }
 
 function playWhistle() {
@@ -86,39 +103,9 @@ function playWhistle() {
   osc.stop(now + 0.43);
 }
 
-function playKick() {
-  if (isMuted) return;
-  initAudio();
-  const now = audioCtx.currentTime;
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.type = 'triangle';
-  osc.frequency.setValueAtTime(175, now);
-  osc.frequency.exponentialRampToValueAtTime(45, now + 0.13);
-  gain.gain.setValueAtTime(0.32, now);
-  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  osc.start(now);
-  osc.stop(now + 0.14);
-}
-
-function playPostHit() {
-  if (isMuted) return;
-  initAudio();
-  const now = audioCtx.currentTime;
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.type = 'square';
-  osc.frequency.setValueAtTime(680, now);
-  osc.frequency.exponentialRampToValueAtTime(340, now + 0.16);
-  gain.gain.setValueAtTime(0.14, now);
-  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  osc.start(now);
-  osc.stop(now + 0.19);
-}
+function playKick() { playTone('triangle', 175, 45, 0.13, 0.32); }
+function playPostHit() { playTone('square', 680, 340, 0.16, 0.14); }
+function playSave() { playTone('sawtooth', 210, 85, 0.3, 0.16); }
 
 function playGoal(bonus) {
   if (isMuted) return;
@@ -139,23 +126,6 @@ function playGoal(bonus) {
   });
 }
 
-function playSave() {
-  if (isMuted) return;
-  initAudio();
-  const now = audioCtx.currentTime;
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.type = 'sawtooth';
-  osc.frequency.setValueAtTime(210, now);
-  osc.frequency.exponentialRampToValueAtTime(85, now + 0.3);
-  gain.gain.setValueAtTime(0.16, now);
-  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  osc.start(now);
-  osc.stop(now + 0.34);
-}
-
 function playVibration(type) {
   if (isMuted || typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
   try {
@@ -166,13 +136,13 @@ function playVibration(type) {
   } catch {}
 }
 
-muteBtn.addEventListener('click', () => {
+muteBtn?.addEventListener('click', () => {
   isMuted = !isMuted;
   muteBtn.textContent = isMuted ? '🔇 الصوت: مكتوم' : '🔊 الصوت: شغال';
 });
 
 let isNight = true;
-themeBtn.addEventListener('click', () => {
+themeBtn?.addEventListener('click', () => {
   isNight = !isNight;
   themeBtn.textContent = isNight ? '🌙 وضع ليلي' : '☀️ وضع نهاري';
 });
@@ -198,8 +168,9 @@ function saveScoreToBoard(finalScore) {
 
 function renderLeaderboard() {
   const best = topScores[0]?.score || 0;
-  bestEl.textContent = best;
-  ovTotal.textContent = totalGoals;
+  if (bestEl) bestEl.textContent = best;
+  if (ovTotal) ovTotal.textContent = totalGoals;
+  if (!leaderboardEl) return;
   if (topScores.length === 0) {
     leaderboardEl.innerHTML = '<li>لا توجد نتائج مسجلة بعد</li>';
   } else {
@@ -210,36 +181,35 @@ function renderLeaderboard() {
 }
 renderLeaderboard();
 
-clearStatsBtn.addEventListener('click', () => {
+clearStatsBtn?.addEventListener('click', () => {
   topScores = [];
   totalGoals = 0;
   safeStorageRemove('top_football_scores');
   safeStorageRemove('total_football_goals');
   renderLeaderboard();
-  msgEl.textContent = 'تم مسح السجل المحلي.';
+  if (msgEl) msgEl.textContent = 'تم مسح السجل المحلي.';
 });
 
-// === مشاركة النتيجة ===
-shareBtn.addEventListener('click', async () => {
+shareBtn?.addEventListener('click', async () => {
   const best = topScores[0]?.score || score;
   const text = `⚽ حققت ${score} نقطة في المستوى ${level} بلعبة «بطل الركلات» (أعلى نتيجة: ${best})!`;
   if (navigator.share) {
     try {
       await navigator.share({ title: 'بطل الركلات', text });
-      msgEl.textContent = 'تمت مشاركة النتيجة بنجاح!';
+      if (msgEl) msgEl.textContent = 'تمت مشاركة النتيجة بنجاح!';
       return;
     } catch (err) {
       if (err && err.name === 'AbortError') return;
     }
   }
-  if (navigator.clipboard && navigator.clipboard.writeText) {
+  if (navigator.clipboard?.writeText) {
     try {
       await navigator.clipboard.writeText(text);
-      msgEl.textContent = 'تم نسخ نص النتيجة للحافظة!';
+      if (msgEl) msgEl.textContent = 'تم نسخ نص النتيجة للحافظة!';
       return;
     } catch {}
   }
-  msgEl.textContent = text;
+  if (msgEl) msgEl.textContent = text;
 });
 
 // === حالة اللعبة ===
@@ -256,7 +226,10 @@ let combo = 0;
 let goalsInRound = 0;
 let currentChallenge = CHALLENGES[0];
 let gameActive = false;
+let shotSettled = false;
 
+let pendingResetTimer = null;
+let pendingEndTimer = null;
 let shakeTime = 0;
 let netShake = 0;
 let confetti = [];
@@ -281,20 +254,26 @@ const ball = {
   vx: 0, vy: 0, progress: 0
 };
 
+function clearRoundTimers() {
+  if (pendingResetTimer) { clearTimeout(pendingResetTimer); pendingResetTimer = null; }
+  if (pendingEndTimer) { clearTimeout(pendingEndTimer); pendingEndTimer = null; }
+}
+
 function pickChallenge() {
   currentChallenge = CHALLENGES[Math.floor(Math.random() * CHALLENGES.length)];
-  challengeEl.textContent = currentChallenge.text;
+  if (challengeEl) challengeEl.textContent = currentChallenge.text;
 }
 
 function updateHUD() {
-  scoreEl.textContent = score;
-  shotsEl.textContent = shotsLeft;
-  levelEl.textContent = level;
-  qualifyEl.textContent = `${goalsInRound}/3 أهداف`;
+  if (scoreEl) scoreEl.textContent = score;
+  if (shotsEl) shotsEl.textContent = shotsLeft;
+  if (levelEl) levelEl.textContent = level;
+  if (qualifyEl) qualifyEl.textContent = `${goalsInRound}/3 أهداف`;
   renderLeaderboard();
 }
 
 function resetBall() {
+  shotSettled = false;
   ball.x = ball.startX;
   ball.y = ball.startY;
   ball.r = 16;
@@ -307,7 +286,21 @@ function resetBall() {
   keeper.tilt = 0;
 }
 
+function openMenu() {
+  clearRoundTimers();
+  gameActive = false;
+  isDragging = false;
+  activePointerId = null;
+  resetBall();
+  if (ovTitle) ovTitle.textContent = '⚽ بطل الركلات';
+  if (ovDesc) ovDesc.textContent = 'اختر الوضع أو ابدأ مباراة جديدة.';
+  if (startBtn) startBtn.textContent = 'ابدأ المباراة';
+  overlay?.classList.remove('hidden');
+  window.KickHeroCloud?.refreshBoard?.();
+}
+
 function startMatch() {
+  clearRoundTimers();
   score = 0;
   shotsLeft = 5;
   level = 1;
@@ -319,20 +312,22 @@ function startMatch() {
   gameActive = true;
   pickChallenge();
   updateHUD();
-  overlay.classList.add('hidden');
-  msgEl.textContent = 'المستوى 1 — اسحب الكرة نحو المرمى!';
+  overlay?.classList.add('hidden');
+  if (msgEl) msgEl.textContent = 'المستوى 1 — اسحب الكرة نحو المرمى!';
   resetBall();
   playWhistle();
 }
 
 function endMatch() {
+  clearRoundTimers();
   gameActive = false;
   saveScoreToBoard(score);
+  window.KickHeroCloud?.submitScore?.('classic', score);
   renderLeaderboard();
-  ovTitle.textContent = score > 0 ? '🏆 انتهت المباراة!' : 'انتهت المحاولات';
-  ovDesc.textContent = `وصلت إلى المستوى ${level} وحققت ${score} نقطة.`;
-  startBtn.textContent = 'العب مرة أخرى';
-  overlay.classList.remove('hidden');
+  if (ovTitle) ovTitle.textContent = score > 0 ? '🏆 انتهت المباراة!' : 'انتهت المحاولات';
+  if (ovDesc) ovDesc.textContent = `وصلت إلى المستوى ${level} وحققت ${score} نقطة.`;
+  if (startBtn) startBtn.textContent = 'العب مرة أخرى';
+  overlay?.classList.remove('hidden');
 }
 
 function spawnConfetti(x, y) {
@@ -528,6 +523,11 @@ function drawEffects() {
 }
 
 function finalizeShot() {
+  if (shotSettled) return;
+  shotSettled = true;
+  ball.moving = false;
+  ball.bouncing = false;
+
   const hitWall = wall.active &&
     ball.x > wall.x && ball.x < wall.x + wall.w &&
     ball.y > wall.y && ball.y < wall.y + wall.h + 15;
@@ -548,12 +548,12 @@ function finalizeShot() {
     Math.abs(ball.x - keeper.x) < 35 &&
     Math.abs(ball.y - keeper.y) < 38;
 
-  shotsLeft--;
+  shotsLeft = Math.max(0, shotsLeft - 1);
 
   if (hitWall) {
     combo = 0;
     shakeTime = 12;
-    msgEl.textContent = 'اصطدمت بحائط الصد! 🧱';
+    if (msgEl) msgEl.textContent = 'اصطدمت بحائط الصد! 🧱';
     showFloat('حائط صد!', '#f87171');
     playSave();
     playVibration('save');
@@ -575,19 +575,19 @@ function finalizeShot() {
     const isBonusGoal = isTopBin || isCurved;
     playGoal(isBonusGoal);
     playVibration(isBonusGoal ? 'goal-bonus' : 'goal');
-    msgEl.textContent = `جووول! +${gained} نقطة ⚽`;
+    if (msgEl) msgEl.textContent = `جووول! +${gained} نقطة ⚽`;
     showFloat(`+${gained} هدف!`, '#4ade80');
     pickChallenge();
   } else if (saved) {
     combo = 0;
     shakeTime = 12;
-    msgEl.textContent = 'تصدى لها الحارس! 🧤';
+    if (msgEl) msgEl.textContent = 'تصدى لها الحارس! 🧤';
     showFloat('تصدّي!', '#f87171');
     playSave();
     playVibration('save');
   } else {
     combo = 0;
-    msgEl.textContent = 'خارج المرمى!';
+    if (msgEl) msgEl.textContent = 'خارج المرمى!';
     showFloat('خارج المرمى', '#cbd5e1');
     playSave();
     playVibration('save');
@@ -602,17 +602,17 @@ function finalizeShot() {
       keeper.mode = level % 2 === 0 ? 'fake' : 'late';
       wall.active = level >= 2;
       wall.x = 120 + Math.random() * 170;
-      msgEl.textContent = `ترقية للمستوى ${level}!`;
+      if (msgEl) msgEl.textContent = `ترقية للمستوى ${level}!`;
       playWhistle();
     } else {
       updateHUD();
-      setTimeout(endMatch, 700);
+      pendingEndTimer = setTimeout(endMatch, 700);
       return;
     }
   }
 
   updateHUD();
-  setTimeout(resetBall, 700);
+  pendingResetTimer = setTimeout(resetBall, 700);
 }
 
 function update() {
@@ -649,7 +649,7 @@ function update() {
       playPostHit();
       playVibration('post');
       showFloat('عارضة!', '#fbbf24');
-      setTimeout(finalizeShot, 320);
+      pendingResetTimer = setTimeout(finalizeShot, 320);
     } else if (t >= 1) {
       ball.moving = false;
       finalizeShot();
@@ -702,7 +702,7 @@ function getCanvasPoint(clientX, clientY) {
 }
 
 canvas.addEventListener('pointerdown', (e) => {
-  if (!gameActive || ball.moving || ball.bouncing || shotsLeft <= 0) return;
+  if (!gameActive || ball.moving || ball.bouncing || shotSettled || shotsLeft <= 0) return;
   activePointerId = e.pointerId;
   canvas.setPointerCapture(e.pointerId);
   isDragging = true;
@@ -741,11 +741,23 @@ function releasePointer(e) {
 canvas.addEventListener('pointerup', releasePointer);
 canvas.addEventListener('pointercancel', releasePointer);
 
-startBtn.addEventListener('click', startMatch);
-restartBtn.addEventListener('click', startMatch);
+menuBtn?.addEventListener('click', openMenu);
+startBtn?.addEventListener('click', startMatch);
+restartBtn?.addEventListener('click', startMatch);
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') openMenu();
+});
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (refreshing) return;
+      refreshing = true;
+      window.location.reload();
+    });
+
     navigator.serviceWorker.register('./sw.js').then((reg) => {
       if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
       reg.addEventListener('updatefound', () => {
@@ -754,7 +766,7 @@ if ('serviceWorker' in navigator) {
         newWorker.addEventListener('statechange', () => {
           if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
             newWorker.postMessage({ type: 'SKIP_WAITING' });
-            msgEl.textContent = 'تم تجهيز تحديث جديد للعبة!';
+            if (msgEl) msgEl.textContent = 'تم تجهيز تحديث جديد للعبة!';
           }
         });
       });
@@ -766,14 +778,14 @@ let deferredPrompt;
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredPrompt = e;
-  installBtn.style.display = 'inline-block';
+  if (installBtn) installBtn.style.display = 'inline-block';
 });
-installBtn.addEventListener('click', async () => {
+installBtn?.addEventListener('click', async () => {
   if (!deferredPrompt) return;
   deferredPrompt.prompt();
   await deferredPrompt.userChoice;
   deferredPrompt = null;
-  installBtn.style.display = 'none';
+  if (installBtn) installBtn.style.display = 'none';
 });
 
 loop();
