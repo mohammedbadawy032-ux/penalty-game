@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>بطل الركلات - لعبة كرة قدم</title>
+  <meta name="theme-color" content="#14532d" />
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body {
+      background: #0f172a;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow: hidden;
+      touch-action: none;
+    }
+    .hud {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 18px;
+      background: #14532d;
+      border-radius: 12px 12px 0 0;
+      font-weight: bold;
+      font-size: 1rem;
+    }
+    .hud span { color: #fde047; }
+    canvas {
+      display: block;
+      width: 100%;
+      max-width: 480px;
+      height: auto;
+      background: linear-gradient(to bottom, #1e3a8a 0%, #3b82f6 28%, #15803d 28%, #166534 100%);
+      border: 3px solid #14532d;
+      border-top: none;
+      border-radius: 0 0 12px 12px;
+      cursor: crosshair;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    .controls {
+      margin-top: 12px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    button {
+      background: #eab308;
+      color: #0f172a;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    button:active { transform: scale(0.95); }
+    #installBtn { display: none; background: #22c55e; color: #fff; }
+    .hint {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hud">
+    <div>الأهداف: <span id="score">0</span></div>
+    <div>المحاولات: <span id="shots">5</span></div>
+    <div>أعلى نتيجة: <span id="best">0</span></div>
+  </div>
+
+  <canvas id="game" width="480" height="600"></canvas>
+
+  <div class="controls">
+    <button id="restartBtn">إعادة اللعب</button>
+    <button id="installBtn">تثبيت اللعبة</button>
+  </div>
+  <div class="hint" id="msg">اضغط أو المس المرمى لتسديد الكرة!</div>
+
+  <script>
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const scoreEl = document.getElementById('score');
+    const shotsEl = document.getElementById('shots');
+    const bestEl = document.getElementById('best');
+    const msgEl = document.getElementById('msg');
+    const restartBtn = document.getElementById('restartBtn');
+
+    let score = 0;
+    let shotsLeft = 5;
+    let best = Number(localStorage.getItem('best_football_score') || 0);
+    bestEl.textContent = best;
+
+    const goal = { x: 90, y: 110, w: 300, h: 110 };
+
+    const keeper = {
+      x: 240, y: 185, w: 46, h: 55,
+      speed: 3.2, dir: 1
+    };
+
+    const ball = {
+      x: 240, y: 520, r: 16,
+      startX: 240, startY: 520,
+      targetX: 240, targetY: 160,
+      moving: false, progress: 0
+    };
+
+    function resetBall() {
+      ball.x = ball.startX;
+      ball.y = ball.startY;
+      ball.r = 16;
+      ball.moving = false;
+      ball.progress = 0;
+    }
+
+    function resetGame() {
+      score = 0;
+      shotsLeft = 5;
+      keeper.speed = 3.2;
+      scoreEl.textContent = score;
+      shotsEl.textContent = shotsLeft;
+      msgEl.textContent = 'اضغط أو المس المرمى لتسديد الكرة!';
+      resetBall();
+    }
+
+    function drawField() {
+      // السماء والملعب
+      ctx.fillStyle = '#0ea5e9';
+      ctx.fillRect(0, 0, 480, 170);
+
+      // العشب المخطط
+      for (let i = 0; i < 8; i++) {
+        ctx.fillStyle = i % 2 === 0 ? '#16a34a' : '#15803d';
+        ctx.fillRect(0, 170 + i * 55, 480, 55);
+      }
+
+      // منطقة الجزاء
+      ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(50, 210, 380, 190);
+      ctx.beginPath();
+      ctx.arc(240, 400, 55, 0, Math.PI, false);
+      ctx.stroke();
+
+      // نقطة الجزاء
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(240, 520, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawGoal() {
+      // شبكة المرمى
+      ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+      ctx.lineWidth = 1;
+      for (let x = goal.x; x <= goal.x + goal.w; x += 15) {
+        ctx.beginPath();
+        ctx.moveTo(x, goal.y);
+        ctx.lineTo(x, goal.y + goal.h);
+        ctx.stroke();
+      }
+      for (let y = goal.y; y <= goal.y + goal.h; y += 15) {
+        ctx.beginPath();
+        ctx.moveTo(goal.x, y);
+        ctx.lineTo(goal.x + goal.w, y);
+        ctx.stroke();
+      }
+
+      // العارضة والقائمين
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 7;
+      ctx.strokeRect(goal.x, goal.y, goal.w, goal.h);
+    }
+
+    function drawKeeper() {
+      // جسم الحارس
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(keeper.x - 18, keeper.y - 20, 36, 42);
+      // الرأس
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath();
+      ctx.arc(keeper.x, keeper.y - 32, 12, 0, Math.PI * 2);
+      ctx.fill();
+      // القفازات
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(keeper.x - 24, keeper.y - 5, 7, 0, Math.PI * 2);
+      ctx.arc(keeper.x + 24, keeper.y - 5, 7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawBall() {
+      // ظل الكرة
+      ctx.fillStyle = 'rgba(0,0,0,0.25)';
+      ctx.beginPath();
+      ctx.ellipse(ball.x, ball.y + ball.r * 0.85, ball.r * 0.9, ball.r * 0.35, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // الكرة
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // شكل خماسي بسيط داخل الكرة
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(ball.x, ball.y, ball.r * 0.38, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function checkResult() {
+      const inGoal =
+        ball.x > goal.x + 8 &&
+        ball.x < goal.x + goal.w - 8 &&
+        ball.y > goal.y + 5 &&
+        ball.y < goal.y + goal.h + 10;
+
+      const saved =
+        Math.abs(ball.x - keeper.x) < 34 &&
+        Math.abs(ball.y - keeper.y) < 38;
+
+      shotsLeft--;
+      shotsEl.textContent = shotsLeft;
+
+      if (inGoal && !saved) {
+        score++;
+        scoreEl.textContent = score;
+        keeper.speed += 0.5;
+        msgEl.textContent = 'جووول رائع! ⚽🔥';
+        if (score > best) {
+          best = score;
+          localStorage.setItem('best_football_score', best);
+          bestEl.textContent = best;
+        }
+      } else if (saved) {
+        msgEl.textContent = 'تصدى لها الحارس! 🧤';
+      } else {
+        msgEl.textContent = 'خارج المرمى! حاول مرة أخرى';
+      }
+
+      if (shotsLeft <= 0) {
+        msgEl.textContent = `انتهت المباراة! نتيجتك: ${score} أهداف`;
+      }
+
+      setTimeout(resetBall, 700);
+    }
+
+    function update() {
+      // حركة الحارس
+      keeper.x += keeper.speed * keeper.dir;
+      if (keeper.x > goal.x + goal.w - 28 || keeper.x < goal.x + 28) {
+        keeper.dir *= -1;
+      }
+
+      // حركة الكرة عند التسديد
+      if (ball.moving) {
+        ball.progress += 0.045;
+        ball.x = ball.startX + (ball.targetX - ball.startX) * ball.progress;
+        ball.y = ball.startY + (ball.targetY - ball.startY) * ball.progress;
+        ball.r = 16 - 6 * ball.progress;
+
+        if (ball.progress >= 1) {
+          ball.moving = false;
+          checkResult();
+        }
+      }
+    }
+
+    function loop() {
+      drawField();
+      drawGoal();
+      drawKeeper();
+      drawBall();
+      update();
+      requestAnimationFrame(loop);
+    }
+
+    function shoot(clientX, clientY) {
+      if (ball.moving || shotsLeft <= 0) return;
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      const tx = (clientX - rect.left) * scaleX;
+      const ty = (clientY - rect.top) * scaleY;
+
+      if (ty > 320) return; // التسديد باتجاه النصف العلوي فقط
+
+      ball.targetX = tx;
+      ball.targetY = Math.max(goal.y + 10, Math.min(ty, goal.y + goal.h));
+      ball.moving = true;
+    }
+
+    canvas.addEventListener('click', (e) => shoot(e.clientX, e.clientY));
+    canvas.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      const t = e.touches[0];
+      shoot(t.clientX, t.clientY);
+    }, { passive: false });
+
+    restartBtn.addEventListener('click', resetGame);
+
+    // تسجيل Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // زر تثبيت PWA
+    let deferredPrompt;
+    const installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = 'inline-block';
+    });
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.style.display = 'none';
+    });
+
+    loop();
+  </script>
+</body>
+</html>
