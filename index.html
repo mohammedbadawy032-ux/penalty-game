@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
   <title>بطل الركلات - النسخة الاحترافية 5</title>
   <meta name="theme-color" content="#14532d" />
-  <link rel="manifest" href="manifest.json" />
+  <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
@@ -46,23 +46,12 @@
       align-items: center;
       padding: 6px 10px;
       background: rgba(15, 23, 42, 0.95);
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       color: #cbd5e1;
       border-bottom: 1px solid rgba(255,255,255,0.1);
       gap: 6px;
     }
     .sub-hud strong { color: #4ade80; }
-    .badge {
-      padding: 2px 7px;
-      border-radius: 99px;
-      font-weight: bold;
-      font-size: 0.73rem;
-      display: none;
-    }
-    .badge.active { display: inline-block; }
-    .combo-badge { background: linear-gradient(135deg, #f59e0b, #ef4444); color: #fff; }
-    .wind-badge { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
-    .clock-badge { background: rgba(248, 113, 113, 0.22); color: #fca5a5; }
     canvas {
       display: block;
       width: 100%;
@@ -75,110 +64,44 @@
     .overlay {
       position: absolute;
       inset: 0;
-      top: 84px;
+      top: 82px;
       background: rgba(11, 17, 32, 0.95);
       backdrop-filter: blur(5px);
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: flex-start;
+      justify-content: center;
       overflow-y: auto;
       text-align: center;
-      padding: 16px;
-      gap: 9px;
+      padding: 18px;
+      gap: 12px;
       z-index: 10;
     }
     .overlay.hidden { display: none; }
-    .overlay h1 { font-size: 1.65rem; color: #fde047; }
-    .overlay p { font-size: 0.85rem; color: #e2e8f0; line-height: 1.4; }
-    .auth-box {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: center;
-      gap: 6px;
-      width: 100%;
-      max-width: 340px;
-    }
-    .auth-badge {
-      font-size: 0.8rem;
-      color: #4ade80;
-      background: rgba(74, 222, 128, 0.14);
-      border: 1px solid rgba(74, 222, 128, 0.35);
-      padding: 5px 10px;
-      border-radius: 99px;
-      display: none;
-    }
-    .mode-picker {
-      display: flex;
-      gap: 8px;
-      width: 100%;
-      max-width: 340px;
-    }
-    .mode-btn {
-      flex: 1;
-      background: #1e293b;
-      color: #cbd5e1;
-      border: 1px solid rgba(255,255,255,0.18);
-      padding: 8px 8px;
-      font-size: 0.78rem;
-    }
-    .mode-btn.active {
-      background: #166534;
-      color: #fde047;
-      border-color: #4ade80;
-    }
+    .overlay h1 { font-size: 1.7rem; color: #fde047; }
+    .overlay p { font-size: 0.88rem; color: #e2e8f0; line-height: 1.45; max-width: 340px; }
     .stats-box {
       background: rgba(255,255,255,0.08);
       border: 1px solid rgba(255,255,255,0.15);
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 12px 14px;
       width: 100%;
       max-width: 340px;
-      font-size: 0.82rem;
-      line-height: 1.6;
+      font-size: 0.85rem;
+      line-height: 1.7;
       text-align: right;
     }
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 4px 10px;
-      margin-bottom: 6px;
-    }
-    .board-tabs {
-      display: flex;
-      gap: 5px;
-      margin: 6px 0;
-    }
-    .board-tab {
-      flex: 1;
-      background: #0f172a;
-      color: #cbd5e1;
-      border: 1px solid rgba(255,255,255,0.15);
-      padding: 5px 6px;
-      font-size: 0.72rem;
-      border-radius: 6px;
-    }
-    .board-tab.active {
-      background: #15803d;
-      color: #fde047;
-      border-color: #4ade80;
-    }
-    .leaderboard {
+    .local-scores {
       list-style: none;
-      margin-top: 2px;
-      font-size: 0.8rem;
+      margin-top: 6px;
+      font-size: 0.82rem;
       color: #fde047;
-      max-height: 110px;
-      overflow-y: auto;
     }
-    .leaderboard li {
-      padding: 2px 0;
+    .local-scores li {
+      padding: 3px 0;
       border-bottom: 1px solid rgba(255,255,255,0.06);
-      display: flex;
-      justify-content: space-between;
     }
-    .leaderboard li:last-child { border-bottom: none; }
+    .local-scores li:last-child { border-bottom: none; }
     .overlay-actions {
       display: flex;
       flex-wrap: wrap;
@@ -205,13 +128,10 @@
       transition: transform 0.1s;
     }
     button:active { transform: scale(0.95); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-primary { background: #22c55e; color: #fff; font-size: 0.98rem; padding: 10px 22px; }
-    .btn-google { background: #ffffff; color: #0f172a; }
+    .btn-primary { background: #22c55e; color: #fff; font-size: 1rem; padding: 10px 24px; }
     .btn-share { background: #0ea5e9; color: #fff; }
     .btn-reset-stats { background: #475569; color: #fff; font-size: 0.78rem; padding: 7px 12px; }
-    .btn-reset-stats.confirm { background: #dc2626; }
-    #muteBtn, #themeBtn, #logoutBtn, #menuBtn { background: #334155; color: #fff; }
+    #muteBtn, #themeBtn, #menuBtn { background: #334155; color: #fff; }
     #installBtn { display: none; background: #3b82f6; color: #fff; }
     .hint {
       margin-top: 8px;
@@ -228,54 +148,28 @@
   <div class="game-wrapper">
     <div class="hud">
       <div>النقاط <span id="score">0</span></div>
-      <div id="shotsBox">المحاولات <span id="shots">5</span></div>
+      <div>المحاولات <span id="shots">5</span></div>
       <div>المستوى <span id="level">1</span></div>
       <div>أعلى نتيجة <span id="best">0</span></div>
     </div>
     <div class="sub-hud">
-      <div>التأهل: <strong id="qualify">0/3</strong></div>
-      <div class="badge combo-badge" id="comboBadge">🔥 x0</div>
-      <div class="badge wind-badge" id="windBadge">💨 0</div>
-      <div class="badge clock-badge" id="clockBadge">⏱️ 8s</div>
-      <div>التحدي: <strong id="challenge">المقص (+2)</strong></div>
+      <div>التأهل: <strong id="qualify">0/3 أهداف</strong></div>
+      <div>التحدي: <strong id="challenge">سجّل في المقص (+2)</strong></div>
     </div>
 
     <canvas id="game" width="480" height="600"></canvas>
 
     <div class="overlay" id="overlay">
       <h1 id="ovTitle">⚽ بطل الركلات</h1>
-      <p id="ovDesc">اسحب للتصويب والقوة والانحناء. أصب الأهداف المضيئة داخل المرمى لمحاولة إضافية!</p>
-
-      <div class="auth-box" id="authBar">
-        <button class="btn-google" id="googleLoginBtn" type="button">دخول بحساب جوجل</button>
-        <button id="guestBtn" type="button">لعب كضيف</button>
-        <span class="auth-badge" id="userBadge"></span>
-        <button id="logoutBtn" type="button" style="display:none;">خروج</button>
-      </div>
-
-      <div class="mode-picker" id="modePicker">
-        <button class="mode-btn active" data-mode="classic" type="button">كلاسيكي (5 ركلات)</button>
-        <button class="mode-btn" data-mode="time" type="button">تحدي الوقت (60ث)</button>
-        <button class="mode-btn" data-mode="practice" type="button">تدريب</button>
-      </div>
+      <p id="ovDesc">اسحب الكرة نحو المرمى للتحكم في الاتجاه والانحناء.</p>
 
       <div class="stats-box">
-        <div class="stats-grid">
-          <div>إجمالي الأهداف: <strong id="ovTotal">0</strong></div>
-          <div>أطول كومبو: <strong id="ovMaxCombo">0</strong></div>
-          <div>نسبة النجاح: <strong id="ovAccuracy">0%</strong></div>
-          <div>الوضع: <strong id="ovMode">كلاسيكي</strong></div>
-        </div>
-        <div class="board-tabs" id="boardTabs">
-          <button class="board-tab active" data-tab="classic" type="button">عالمي (كلاسيكي)</button>
-          <button class="board-tab" data-tab="time" type="button">عالمي (الوقت)</button>
-          <button class="board-tab" data-tab="local" type="button">محلي</button>
-        </div>
-        <ul class="leaderboard" id="leaderboard"></ul>
+        <div>إجمالي الأهداف المسجلة: <strong id="ovTotal">0</strong></div>
+        <ul class="local-scores" id="leaderboard"></ul>
       </div>
 
       <div class="overlay-actions">
-        <button class="btn-primary" id="startBtn" type="button" disabled>ابدأ المباراة</button>
+        <button class="btn-primary" id="startBtn" type="button">ابدأ المباراة</button>
         <button class="btn-share" id="shareBtn" type="button">مشاركة النتيجة</button>
         <button class="btn-reset-stats" id="clearStatsBtn" type="button">مسح السجل</button>
       </div>
@@ -289,187 +183,19 @@
     <button id="muteBtn" type="button">🔊 الصوت: شغال</button>
     <button id="installBtn" type="button">تثبيت اللعبة</button>
   </div>
-  <div class="hint" id="msg">اسحب الكرة نحو المرمى! (Esc: القائمة | M: كتم | R: إعادة)</div>
-
-  <script type="module">
-    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-    import {
-      getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
-    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-    import {
-      getFirestore, doc, getDoc, setDoc, collection, query, where, orderBy, limit, getDocs
-    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-
-    const firebaseConfig = {
-      apiKey: 'YOUR_API_KEY',
-      authDomain: 'YOUR_PROJECT.firebaseapp.com',
-      projectId: 'YOUR_PROJECT_ID',
-      storageBucket: 'YOUR_PROJECT.appspot.com',
-      messagingSenderId: 'YOUR_SENDER_ID',
-      appId: 'YOUR_APP_ID'
-    };
-
-    const loginBtn = document.getElementById('googleLoginBtn');
-    const guestBtn = document.getElementById('guestBtn');
-    const logoutBtn = document.getElementById('logoutBtn');
-    const userBadge = document.getElementById('userBadge');
-    const startBtn = document.getElementById('startBtn');
-    const leaderboardEl = document.getElementById('leaderboard');
-
-    let auth = null;
-    let db = null;
-    let provider = null;
-    let currentUser = null;
-    let isGuest = false;
-    let activeTab = 'classic';
-
-    function renderLocalBoard() {
-      let localList = [];
-      try {
-        localList = JSON.parse(localStorage.getItem('top_football_scores') || '[]');
-      } catch { localList = []; }
-      if (!Array.isArray(localList) || localList.length === 0) {
-        leaderboardEl.innerHTML = '<li><span>لا توجد نتائج محلية بعد</span><span>—</span></li>';
-        return;
-      }
-      leaderboardEl.innerHTML = localList
-        .slice(0, 5)
-        .map((item, i) => `<li><span>#${i + 1} — ${item.score} نقطة (${item.mode || 'محلي'})</span><span>${item.date || ''}</span></li>`)
-        .join('');
-    }
-
-    async function loadCloudBoard(tab = activeTab) {
-      activeTab = tab;
-      if (tab === 'local' || !db) {
-        renderLocalBoard();
-        return;
-      }
-      try {
-        const q = query(
-          collection(db, 'leaderboard'),
-          where('mode', '==', tab),
-          orderBy('score', 'desc'),
-          limit(10)
-        );
-        const snap = await getDocs(q);
-        const rows = [];
-        let rank = 1;
-        snap.forEach((docSnap) => {
-          const d = docSnap.data();
-          const me = currentUser && d.uid === currentUser.uid ? ' (أنت)' : '';
-          rows.push(`<li><span>#${rank++} ${d.name || 'لاعب'}${me}</span><strong>${d.score}</strong></li>`);
-        });
-        leaderboardEl.innerHTML = rows.length
-          ? rows.join('')
-          : '<li><span>لا توجد نتائج سحابية بعد</span><span>—</span></li>';
-      } catch {
-        renderLocalBoard();
-      }
-    }
-
-    document.querySelectorAll('#boardTabs .board-tab').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#boardTabs .board-tab').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        loadCloudBoard(btn.dataset.tab || 'classic');
-      });
-    });
-
-    guestBtn.addEventListener('click', () => {
-      isGuest = true;
-      startBtn.disabled = false;
-      renderLocalBoard();
-    });
-
-    try {
-      const app = initializeApp(firebaseConfig);
-      auth = getAuth(app);
-      db = getFirestore(app);
-      provider = new GoogleAuthProvider();
-
-      loginBtn.addEventListener('click', () => signInWithPopup(auth, provider));
-      logoutBtn.addEventListener('click', () => signOut(auth));
-
-      onAuthStateChanged(auth, async (user) => {
-        currentUser = user;
-        if (user) {
-          isGuest = false;
-          loginBtn.style.display = 'none';
-          guestBtn.style.display = 'none';
-          logoutBtn.style.display = 'inline-block';
-          userBadge.style.display = 'inline-block';
-          userBadge.textContent = `مرحبًا، ${user.displayName || 'لاعب'}`;
-          startBtn.disabled = false;
-        } else {
-          loginBtn.style.display = 'inline-block';
-          guestBtn.style.display = 'inline-block';
-          logoutBtn.style.display = 'none';
-          userBadge.style.display = 'none';
-          startBtn.disabled = !isGuest;
-        }
-        await loadCloudBoard(activeTab);
-      });
-    } catch {
-      isGuest = true;
-      startBtn.disabled = false;
-      renderLocalBoard();
-    }
-
-    window.KickHeroCloud = {
-      async submitScore(mode, finalScore) {
-        const scoreInt = Math.floor(Number(finalScore) || 0);
-        if (!currentUser || !db || scoreInt <= 0) return;
-        if (mode !== 'classic' && mode !== 'time') return;
-
-        const docId = `${currentUser.uid}_${mode}`;
-        const ref = doc(db, 'leaderboard', docId);
-        const snap = await getDoc(ref);
-        const prevBest = snap.exists() ? Number(snap.data().score || 0) : 0;
-
-        if (scoreInt > prevBest) {
-          await setDoc(ref, {
-            uid: currentUser.uid,
-            name: currentUser.displayName || 'لاعب',
-            avatar: currentUser.photoURL || '',
-            mode,
-            score: scoreInt,
-            updatedAt: Date.now()
-          }, { merge: true });
-        }
-        await loadCloudBoard(activeTab);
-      },
-      refreshBoard() {
-        loadCloudBoard(activeTab);
-      }
-    };
-  </script>
+  <div class="hint" id="msg">اسحب الكرة نحو المرمى! (Esc: القائمة)</div>
 
   <script>
-    const CONFIG = {
-      baseW: 480,
-      baseH: 600,
-      shotsPerRound: 5,
-      qualifyGoals: 3,
-      timeAttackSeconds: 60,
-      shotClockSeconds: 8,
-      minDragDist: 14,
-      maxCurve: 95,
-      goal: { x: 90, y: 110, w: 300, h: 110 },
-      challenges: [
-        { id: 'topbins', text: 'المقص (+2)', bonus: 2 },
-        { id: 'curve', text: 'مقوسة (+2)', bonus: 2 },
-        { id: 'wall', text: 'تجاوز الحائط (+1)', bonus: 1 }
-      ],
-      keeperModes: ['normal', 'fake', 'late', 'rush']
-    };
-
     const canvas = document.getElementById('game');
     const ctx = canvas.getContext('2d');
 
+    const BASE_W = 480;
+    const BASE_H = 600;
+
     function setupHiDPI() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = CONFIG.baseW * dpr;
-      canvas.height = CONFIG.baseH * dpr;
+      canvas.width = BASE_W * dpr;
+      canvas.height = BASE_H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     setupHiDPI();
@@ -479,48 +205,71 @@
       try {
         const val = localStorage.getItem(key);
         return val !== null ? val : fallback;
-      } catch { return fallback; }
+      } catch {
+        return fallback;
+      }
     }
+
     function safeStorageSet(key, value) {
-      try { localStorage.setItem(key, String(value)); } catch {}
+      try {
+        localStorage.setItem(key, String(value));
+      } catch {}
     }
+
     function safeStorageRemove(key) {
-      try { localStorage.removeItem(key); } catch {}
+      try {
+        localStorage.removeItem(key);
+      } catch {}
     }
 
     const scoreEl = document.getElementById('score');
-    const shotsBox = document.getElementById('shotsBox');
+    const shotsEl = document.getElementById('shots');
     const levelEl = document.getElementById('level');
     const bestEl = document.getElementById('best');
     const qualifyEl = document.getElementById('qualify');
     const challengeEl = document.getElementById('challenge');
-    const comboBadge = document.getElementById('comboBadge');
-    const windBadge = document.getElementById('windBadge');
-    const clockBadge = document.getElementById('clockBadge');
     const msgEl = document.getElementById('msg');
     const overlay = document.getElementById('overlay');
     const ovTitle = document.getElementById('ovTitle');
     const ovDesc = document.getElementById('ovDesc');
     const ovTotal = document.getElementById('ovTotal');
-    const ovMaxCombo = document.getElementById('ovMaxCombo');
-    const ovAccuracy = document.getElementById('ovAccuracy');
-    const ovMode = document.getElementById('ovMode');
+    const leaderboardEl = document.getElementById('leaderboard');
     const startBtn = document.getElementById('startBtn');
     const shareBtn = document.getElementById('shareBtn');
     const clearStatsBtn = document.getElementById('clearStatsBtn');
-    const menuBtn = document.getElementById('menuBtn');
     const restartBtn = document.getElementById('restartBtn');
+    const menuBtn = document.getElementById('menuBtn');
     const themeBtn = document.getElementById('themeBtn');
     const muteBtn = document.getElementById('muteBtn');
     const installBtn = document.getElementById('installBtn');
-    const modeButtons = Array.from(document.querySelectorAll('.mode-btn'));
 
     let audioCtx = null;
     let isMuted = false;
 
     function initAudio() {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(type, freqStart, freqEnd, duration, gainVal) {
+      if (isMuted) return;
+      initAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freqStart, now);
+      if (freqEnd) osc.frequency.exponentialRampToValueAtTime(freqEnd, now + duration);
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.01);
     }
 
     function playWhistle() {
@@ -534,63 +283,19 @@
       osc.frequency.linearRampToValueAtTime(2950, now + 0.14);
       gain.gain.setValueAtTime(0.16, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(now); osc.stop(now + 0.43);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.43);
     }
 
-    function playKick(power = 1) {
-      if (isMuted) return;
-      initAudio();
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(150 + power * 55, now);
-      osc.frequency.exponentialRampToValueAtTime(42, now + 0.14);
-      gain.gain.setValueAtTime(Math.min(0.38, 0.22 + power * 0.14), now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(now); osc.stop(now + 0.15);
-    }
-
-    function playNetSwish() {
-      if (isMuted) return;
-      initAudio();
-      const len = Math.floor(audioCtx.sampleRate * 0.18);
-      const buffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
-      const noise = audioCtx.createBufferSource();
-      noise.buffer = buffer;
-      const filter = audioCtx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.value = 1400;
-      const gain = audioCtx.createGain();
-      gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.18);
-      noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
-      noise.start();
-    }
-
-    function playPostHit() {
-      if (isMuted) return;
-      initAudio();
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'square';
-      osc.frequency.setValueAtTime(680, now);
-      osc.frequency.exponentialRampToValueAtTime(340, now + 0.16);
-      gain.gain.setValueAtTime(0.14, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(now); osc.stop(now + 0.19);
-    }
+    function playKick() { playTone('triangle', 175, 45, 0.13, 0.32); }
+    function playPostHit() { playTone('square', 680, 340, 0.16, 0.14); }
+    function playSave() { playTone('sawtooth', 210, 85, 0.3, 0.16); }
 
     function playGoal(bonus) {
       if (isMuted) return;
       initAudio();
-      playNetSwish();
       const notes = bonus ? [523, 659, 784, 1046, 1318] : [523, 659, 784, 1046];
       notes.forEach((f, i) => {
         const now = audioCtx.currentTime + i * 0.08;
@@ -600,24 +305,11 @@
         osc.frequency.setValueAtTime(f, now);
         gain.gain.setValueAtTime(0.2, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-        osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(now); osc.stop(now + 0.27);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.27);
       });
-    }
-
-    function playSave() {
-      if (isMuted) return;
-      initAudio();
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(210, now);
-      osc.frequency.exponentialRampToValueAtTime(85, now + 0.3);
-      gain.gain.setValueAtTime(0.16, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(now); osc.stop(now + 0.34);
     }
 
     function playVibration(type) {
@@ -630,235 +322,142 @@
       } catch {}
     }
 
-    function toggleMute() {
+    muteBtn?.addEventListener('click', () => {
       isMuted = !isMuted;
       muteBtn.textContent = isMuted ? '🔇 الصوت: مكتوم' : '🔊 الصوت: شغال';
-    }
-    muteBtn.addEventListener('click', toggleMute);
+    });
 
     let isNight = true;
-    themeBtn.addEventListener('click', () => {
+    themeBtn?.addEventListener('click', () => {
       isNight = !isNight;
       themeBtn.textContent = isNight ? '🌙 وضع ليلي' : '☀️ وضع نهاري';
     });
 
-    let totalGoals = Math.max(0, Number(safeStorageGet('total_football_goals', '0')) || 0);
-    let totalShots = Math.max(0, Number(safeStorageGet('total_football_shots', '0')) || 0);
-    let maxComboSaved = Math.max(0, Number(safeStorageGet('max_football_combo', '0')) || 0);
+    let totalGoals = Number(safeStorageGet('total_football_goals', '0')) || 0;
     let topScores = [];
     try {
-      const parsed = JSON.parse(safeStorageGet('top_football_scores', '[]'));
-      if (Array.isArray(parsed)) {
-        topScores = parsed
-          .filter(x => x && typeof x.score === 'number' && Number.isFinite(x.score) && x.score > 0)
-          .slice(0, 3);
-      }
-    } catch { topScores = []; }
+      topScores = JSON.parse(safeStorageGet('top_football_scores', '[]'));
+      if (!Array.isArray(topScores)) topScores = [];
+    } catch {
+      topScores = [];
+    }
 
     function saveScoreToBoard(finalScore) {
       if (finalScore <= 0) return;
       const today = new Date().toLocaleDateString('ar-EG', { month: 'short', day: 'numeric' });
-      topScores.push({ score: finalScore, date: today, mode: gameMode });
+      topScores.push({ score: finalScore, date: today });
       topScores.sort((a, b) => b.score - a.score);
       topScores = topScores.slice(0, 3);
       safeStorageSet('top_football_scores', JSON.stringify(topScores));
     }
 
-    function renderStatsBox() {
-      bestEl.textContent = topScores[0]?.score || 0;
-      ovTotal.textContent = totalGoals;
-      ovMaxCombo.textContent = maxComboSaved;
-      const acc = totalShots > 0 ? Math.round((totalGoals / totalShots) * 100) : 0;
-      ovAccuracy.textContent = `${acc}%`;
-      ovMode.textContent = gameMode === 'time' ? 'تحدي الوقت' : gameMode === 'practice' ? 'تدريب' : 'كلاسيكي';
-    }
-
-    let confirmClearTimer = null;
-    clearStatsBtn.addEventListener('click', () => {
-      if (!clearStatsBtn.classList.contains('confirm')) {
-        clearStatsBtn.classList.add('confirm');
-        clearStatsBtn.textContent = 'تأكيد المسح؟';
-        confirmClearTimer = setTimeout(() => {
-          clearStatsBtn.classList.remove('confirm');
-          clearStatsBtn.textContent = 'مسح السجل';
-        }, 3000);
-        return;
+    function renderLeaderboard() {
+      const best = topScores[0]?.score || 0;
+      if (bestEl) bestEl.textContent = best;
+      if (ovTotal) ovTotal.textContent = totalGoals;
+      if (!leaderboardEl) return;
+      if (topScores.length === 0) {
+        leaderboardEl.innerHTML = '<li>لا توجد نتائج مسجلة بعد</li>';
+      } else {
+        leaderboardEl.innerHTML = topScores
+          .map((item, idx) => `<li>#${idx + 1} — ${item.score} نقطة (${item.date})</li>`)
+          .join('');
       }
-      clearTimeout(confirmClearTimer);
-      clearStatsBtn.classList.remove('confirm');
-      clearStatsBtn.textContent = 'مسح السجل';
+    }
+    renderLeaderboard();
+
+    clearStatsBtn?.addEventListener('click', () => {
       topScores = [];
       totalGoals = 0;
-      totalShots = 0;
-      maxComboSaved = 0;
       safeStorageRemove('top_football_scores');
       safeStorageRemove('total_football_goals');
-      safeStorageRemove('total_football_shots');
-      safeStorageRemove('max_football_combo');
-      renderStatsBox();
-      window.KickHeroCloud?.refreshBoard();
-      msgEl.textContent = 'تم مسح السجل المحلي.';
+      renderLeaderboard();
+      if (msgEl) msgEl.textContent = 'تم مسح السجل المحلي.';
     });
 
-    shareBtn.addEventListener('click', async () => {
+    shareBtn?.addEventListener('click', async () => {
       const best = topScores[0]?.score || score;
       const text = `⚽ حققت ${score} نقطة في المستوى ${level} بلعبة «بطل الركلات» (أعلى نتيجة: ${best})!`;
       if (navigator.share) {
-        try { await navigator.share({ title: 'بطل الركلات', text }); msgEl.textContent = 'تمت مشاركة النتيجة!'; return; }
-        catch (err) { if (err && err.name === 'AbortError') return; }
-      }
-      if (navigator.clipboard?.writeText) {
-        try { await navigator.clipboard.writeText(text); msgEl.textContent = 'تم نسخ النتيجة للحافظة!'; return; }
-        catch {}
-      }
-      msgEl.textContent = text;
-    });
-
-    const CONFETTI_POOL_SIZE = 60;
-    const confettiPool = Array.from({ length: CONFETTI_POOL_SIZE }, () => ({
-      active: false, x: 0, y: 0, vx: 0, vy: 0, size: 4, color: '#fde047', life: 0
-    }));
-
-    function spawnConfetti(x, y) {
-      const colors = ['#fde047', '#22c55e', '#38bdf8', '#f43f5e', '#ffffff'];
-      let spawned = 0;
-      for (let i = 0; i < CONFETTI_POOL_SIZE && spawned < 32; i++) {
-        const p = confettiPool[i];
-        if (!p.active) {
-          p.active = true;
-          p.x = x; p.y = y;
-          p.vx = (Math.random() - 0.5) * 9;
-          p.vy = (Math.random() - 0.8) * 8;
-          p.size = Math.random() * 6 + 3;
-          p.color = colors[Math.floor(Math.random() * colors.length)];
-          p.life = 1;
-          spawned++;
+        try {
+          await navigator.share({ title: 'بطل الركلات', text });
+          if (msgEl) msgEl.textContent = 'تمت مشاركة النتيجة بنجاح!';
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
         }
       }
-    }
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          if (msgEl) msgEl.textContent = 'تم نسخ نص النتيجة للحافظة!';
+          return;
+        } catch {}
+      }
+      if (msgEl) msgEl.textContent = text;
+    });
 
-    let gameMode = 'classic';
+    const CHALLENGES = [
+      { id: 'topbins', text: 'سجّل في المقص (+2)', bonus: 2 },
+      { id: 'curve', text: 'سجّل بتسديدة مقوسة (+2)', bonus: 2 },
+      { id: 'wall', text: 'تجاوز حائط الصد (+1)', bonus: 1 }
+    ];
+
     let score = 0;
-    let shotsLeft = CONFIG.shotsPerRound;
+    let shotsLeft = 5;
     let level = 1;
     let combo = 0;
     let goalsInRound = 0;
-    let currentChallenge = CONFIG.challenges[0];
+    let currentChallenge = CHALLENGES[0];
     let gameActive = false;
-    let isPausedByTab = false;
-    let rafId = null;
+    let shotSettled = false;
 
-    let wind = 0;
-    let windPhase = 0;
-    let timeLeft = CONFIG.timeAttackSeconds;
-    let shotClock = CONFIG.shotClockSeconds;
-    let lastTickTime = 0;
-
-    let resetTimer = null;
-    let endTimer = null;
+    let pendingResetTimer = null;
+    let pendingEndTimer = null;
     let shakeTime = 0;
-    let hitStopFrames = 0;
     let netShake = 0;
-    let crowdFlash = 0;
-    let ballTrail = [];
+    let confetti = [];
     let floatingText = null;
     let activePointerId = null;
     let isDragging = false;
     let dragStart = { x: 0, y: 0 };
     let dragCurrent = { x: 0, y: 0 };
 
-    const goal = CONFIG.goal;
+    const goal = { x: 90, y: 110, w: 300, h: 110 };
     const keeper = {
       x: 240, y: 185, baseY: 185,
       speed: 2.8, dir: 1,
       diving: false, diveTargetX: 240, tilt: 0, mode: 'normal'
     };
-    const wall = {
-      active: false, x: 205, y: 315, baseY: 315, w: 70, h: 48,
-      jumping: false, jumpVel: 0
-    };
-    const bonusTarget = {
-      active: true, x: 122, y: 142, r: 14, reward: 'shot'
-    };
+    const wall = { active: false, x: 205, y: 315, w: 70, h: 48 };
     const ball = {
       x: 240, y: 520, r: 16, angle: 0,
       startX: 240, startY: 520,
       targetX: 240, targetY: 160,
-      curve: 0, speed: 0.042, power: 0.6,
-      moving: false, bouncing: false,
-      hitPostFlag: false, hitWallFlag: false,
+      curve: 0, moving: false, bouncing: false,
       vx: 0, vy: 0, progress: 0
     };
 
-    modeButtons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        gameMode = btn.dataset.mode;
-        modeButtons.forEach(b => b.classList.toggle('active', b === btn));
-        renderStatsBox();
-      });
-    });
-
-    function clearTimers() {
-      if (resetTimer) { clearTimeout(resetTimer); resetTimer = null; }
-      if (endTimer) { clearTimeout(endTimer); endTimer = null; }
+    function clearRoundTimers() {
+      if (pendingResetTimer) { clearTimeout(pendingResetTimer); pendingResetTimer = null; }
+      if (pendingEndTimer) { clearTimeout(pendingEndTimer); pendingEndTimer = null; }
     }
 
     function pickChallenge() {
-      currentChallenge = CONFIG.challenges[Math.floor(Math.random() * CONFIG.challenges.length)];
-      challengeEl.textContent = currentChallenge.text;
-    }
-
-    function rollBonusTarget() {
-      const leftSide = Math.random() < 0.5;
-      bonusTarget.x = leftSide ? goal.x + 34 + Math.random() * 48 : goal.x + goal.w - 82 + Math.random() * 48;
-      bonusTarget.y = goal.y + 28 + Math.random() * 52;
-      bonusTarget.reward = Math.random() < 0.55 ? 'shot' : 'double';
-      bonusTarget.active = true;
-    }
-
-    function updateWind() {
-      if (level >= 3 || gameMode === 'time') {
-        wind = Math.round((Math.random() - 0.5) * 44);
-        if (Math.abs(wind) < 8) wind = wind < 0 ? -12 : 12;
-        windBadge.textContent = `💨 ${Math.abs(wind)} ${wind > 0 ? '→' : '←'}`;
-        windBadge.classList.add('active');
-      } else {
-        wind = 0;
-        windBadge.classList.remove('active');
-      }
+      currentChallenge = CHALLENGES[Math.floor(Math.random() * CHALLENGES.length)];
+      if (challengeEl) challengeEl.textContent = currentChallenge.text;
     }
 
     function updateHUD() {
-      scoreEl.textContent = score;
-      levelEl.textContent = level;
-      qualifyEl.textContent = gameMode === 'practice' ? '∞' : `${goalsInRound}/${CONFIG.qualifyGoals}`;
-
-      if (gameMode === 'time') {
-        shotsBox.innerHTML = `الوقت <span id="shots">${Math.ceil(timeLeft)}ث</span>`;
-        clockBadge.classList.remove('active');
-      } else if (gameMode === 'practice') {
-        shotsBox.innerHTML = `الوضع <span id="shots">حر</span>`;
-        clockBadge.classList.remove('active');
-      } else {
-        shotsBox.innerHTML = `المحاولات <span id="shots">${shotsLeft}</span>`;
-        if (level >= 3) {
-          clockBadge.textContent = `⏱️ ${Math.ceil(shotClock)}s`;
-          clockBadge.classList.add('active');
-        } else {
-          clockBadge.classList.remove('active');
-        }
-      }
-
-      if (combo >= 2) {
-        comboBadge.textContent = `🔥 x${combo}`;
-        comboBadge.classList.add('active');
-      } else {
-        comboBadge.classList.remove('active');
-      }
-      renderStatsBox();
+      if (scoreEl) scoreEl.textContent = score;
+      if (shotsEl) shotsEl.textContent = shotsLeft;
+      if (levelEl) levelEl.textContent = level;
+      if (qualifyEl) qualifyEl.textContent = `${goalsInRound}/3 أهداف`;
+      renderLeaderboard();
     }
 
     function resetBall() {
+      shotSettled = false;
       ball.x = ball.startX;
       ball.y = ball.startY;
       ball.r = 16;
@@ -866,72 +465,65 @@
       ball.curve = 0;
       ball.moving = false;
       ball.bouncing = false;
-      ball.hitPostFlag = false;
-      ball.hitWallFlag = false;
       ball.progress = 0;
-      ballTrail = [];
       keeper.diving = false;
       keeper.tilt = 0;
-      keeper.y = keeper.baseY;
-      wall.jumping = false;
-      wall.y = wall.baseY;
-      wall.jumpVel = 0;
-      shotClock = CONFIG.shotClockSeconds;
     }
 
     function openMenu() {
-      clearTimers();
+      clearRoundTimers();
       gameActive = false;
       isDragging = false;
       activePointerId = null;
       resetBall();
-      renderStatsBox();
-      window.KickHeroCloud?.refreshBoard();
-      ovTitle.textContent = '⚽ بطل الركلات';
-      ovDesc.textContent = 'اختر الوضع المناسب ثم اضغط «ابدأ المباراة».';
-      startBtn.textContent = 'ابدأ المباراة';
-      overlay.classList.remove('hidden');
-      msgEl.textContent = 'تم الرجوع إلى قائمة الأوضاع.';
+      if (ovTitle) ovTitle.textContent = '⚽ بطل الركلات';
+      if (ovDesc) ovDesc.textContent = 'اسحب الكرة نحو المرمى للتحكم في الاتجاه والانحناء.';
+      if (startBtn) startBtn.textContent = 'ابدأ المباراة';
+      overlay?.classList.remove('hidden');
     }
 
     function startMatch() {
-      clearTimers();
+      clearRoundTimers();
       score = 0;
-      shotsLeft = CONFIG.shotsPerRound;
+      shotsLeft = 5;
       level = 1;
       combo = 0;
       goalsInRound = 0;
-      timeLeft = CONFIG.timeAttackSeconds;
-      shotClock = CONFIG.shotClockSeconds;
-      lastTickTime = performance.now();
       keeper.speed = 2.8;
       keeper.mode = 'normal';
       wall.active = false;
       gameActive = true;
       pickChallenge();
-      rollBonusTarget();
-      updateWind();
       updateHUD();
-      overlay.classList.add('hidden');
-      msgEl.textContent = 'المستوى 1 — اسحب الكرة نحو المرمى!';
+      overlay?.classList.add('hidden');
+      if (msgEl) msgEl.textContent = 'المستوى 1 — اسحب الكرة نحو المرمى!';
       resetBall();
       playWhistle();
     }
 
     function endMatch() {
-      clearTimers();
+      clearRoundTimers();
       gameActive = false;
-      if (gameMode !== 'practice') {
-        saveScoreToBoard(score);
-        if (window.KickHeroCloud && (gameMode === 'classic' || gameMode === 'time')) {
-          window.KickHeroCloud.submitScore(gameMode, score);
-        }
+      saveScoreToBoard(score);
+      renderLeaderboard();
+      if (ovTitle) ovTitle.textContent = score > 0 ? '🏆 انتهت المباراة!' : 'انتهت المحاولات';
+      if (ovDesc) ovDesc.textContent = `وصلت إلى المستوى ${level} وحققت ${score} نقطة.`;
+      if (startBtn) startBtn.textContent = 'العب مرة أخرى';
+      overlay?.classList.remove('hidden');
+    }
+
+    function spawnConfetti(x, y) {
+      const colors = ['#fde047', '#22c55e', '#38bdf8', '#f43f5e', '#ffffff'];
+      for (let i = 0; i < 36; i++) {
+        confetti.push({
+          x, y,
+          vx: (Math.random() - 0.5) * 9,
+          vy: (Math.random() - 0.8) * 8,
+          size: Math.random() * 6 + 3,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1
+        });
       }
-      renderStatsBox();
-      ovTitle.textContent = score > 0 ? '🏆 انتهت المباراة!' : 'انتهت الجولة';
-      ovDesc.textContent = `وصلت إلى المستوى ${level} وحققت ${score} نقطة.`;
-      startBtn.textContent = 'العب مرة أخرى';
-      overlay.classList.remove('hidden');
     }
 
     function showFloat(text, color) {
@@ -941,19 +533,10 @@
     function getShotPreview() {
       const dx = dragCurrent.x - dragStart.x;
       const dy = dragCurrent.y - dragStart.y;
-      const dist = Math.hypot(dx, dy);
-      const power = Math.max(0.3, Math.min(1.0, dist / 170));
       const targetX = Math.max(goal.x - 30, Math.min(goal.x + goal.w + 30, 240 + dx * 1.1));
       const targetY = Math.max(goal.y + 8, Math.min(goal.y + goal.h + 10, 175 + dy * 0.45));
-      const curve = Math.max(-CONFIG.maxCurve, Math.min(CONFIG.maxCurve, dx * 0.55));
-      return { targetX, targetY, curve, power, dist };
-    }
-
-    function distToSegment(px, py, x1, y1, x2, y2) {
-      const l2 = (x2 - x1) ** 2 + (y2 - y1) ** 2;
-      if (l2 === 0) return Math.hypot(px - x1, py - y1);
-      const t = Math.max(0, Math.min(1, ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2));
-      return Math.hypot(px - (x1 + t * (x2 - x1)), py - (y1 + t * (y2 - y1)));
+      const curve = Math.max(-95, Math.min(95, dx * 0.55));
+      return { targetX, targetY, curve };
     }
 
     function drawField() {
@@ -966,31 +549,7 @@
         skyGrad.addColorStop(1, '#7dd3fc');
       }
       ctx.fillStyle = skyGrad;
-      ctx.fillRect(0, 0, CONFIG.baseW, 170);
-
-      if (wind !== 0) {
-        ctx.strokeStyle = 'rgba(186, 230, 253, 0.35)';
-        ctx.lineWidth = 2;
-        const dir = Math.sign(wind);
-        for (let i = 0; i < 4; i++) {
-          const wy = 48 + i * 24;
-          const wx = ((windPhase * dir * 3.5 + i * 130) % (CONFIG.baseW + 80)) - 40;
-          ctx.beginPath();
-          ctx.moveTo(wx, wy);
-          ctx.lineTo(wx + dir * 28, wy);
-          ctx.stroke();
-        }
-      }
-
-      for (let i = 0; i < 42; i++) {
-        const cx = 12 + i * 11.4;
-        const cy = 128 + (i % 3) * 10;
-        const flash = crowdFlash > 0 && (i % 2 === 0 || crowdFlash > 0.5);
-        ctx.fillStyle = flash ? '#fde047' : (isNight ? 'rgba(255,255,255,0.2)' : 'rgba(15,23,42,0.22)');
-        ctx.beginPath();
-        ctx.arc(cx, cy, flash ? 3.2 : 2, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      ctx.fillRect(0, 0, BASE_W, 170);
 
       if (isNight) {
         [60, 420].forEach(lx => {
@@ -1006,7 +565,7 @@
 
       for (let i = 0; i < 8; i++) {
         ctx.fillStyle = isNight ? (i % 2 === 0 ? '#14532d' : '#166534') : (i % 2 === 0 ? '#16a34a' : '#15803d');
-        ctx.fillRect(0, 170 + i * 55, CONFIG.baseW, 55);
+        ctx.fillRect(0, 170 + i * 55, BASE_W, 55);
       }
 
       ctx.strokeStyle = 'rgba(255,255,255,0.8)';
@@ -1027,30 +586,21 @@
       ctx.strokeStyle = 'rgba(255,255,255,0.38)';
       ctx.lineWidth = 1;
       for (let x = goal.x; x <= goal.x + goal.w; x += 15) {
-        ctx.beginPath(); ctx.moveTo(x, goal.y); ctx.lineTo(x + nShift, goal.y + goal.h); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x, goal.y);
+        ctx.lineTo(x + nShift, goal.y + goal.h);
+        ctx.stroke();
       }
       for (let y = goal.y; y <= goal.y + goal.h; y += 15) {
-        ctx.beginPath(); ctx.moveTo(goal.x + nShift, y); ctx.lineTo(goal.x + goal.w + nShift, y); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(goal.x + nShift, y);
+        ctx.lineTo(goal.x + goal.w + nShift, y);
+        ctx.stroke();
       }
 
       ctx.fillStyle = 'rgba(250, 204, 21, 0.16)';
       ctx.fillRect(goal.x + 4, goal.y + 4, 48, 36);
       ctx.fillRect(goal.x + goal.w - 52, goal.y + 4, 48, 36);
-
-      if (bonusTarget.active) {
-        ctx.save();
-        ctx.strokeStyle = bonusTarget.reward === 'shot' ? '#38bdf8' : '#fde047';
-        ctx.fillStyle = bonusTarget.reward === 'shot' ? 'rgba(56,189,248,0.22)' : 'rgba(253,224,71,0.22)';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.arc(bonusTarget.x, bonusTarget.y, bonusTarget.r, 0, Math.PI * 2);
-        ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#fff';
-        ctx.font = 'bold 10px Segoe UI, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(bonusTarget.reward === 'shot' ? '+1⚽' : 'x2', bonusTarget.x, bonusTarget.y + 3.5);
-        ctx.restore();
-      }
 
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 7;
@@ -1063,7 +613,9 @@
         ctx.fillStyle = '#2563eb';
         ctx.fillRect(px - 14, wall.y, 28, 42);
         ctx.fillStyle = '#fde68a';
-        ctx.beginPath(); ctx.arc(px, wall.y - 10, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath();
+        ctx.arc(px, wall.y - 10, 10, 0, Math.PI * 2);
+        ctx.fill();
       });
     }
 
@@ -1071,23 +623,26 @@
       ctx.save();
       ctx.translate(keeper.x, keeper.y);
       ctx.rotate(keeper.tilt);
-      ctx.fillStyle = keeper.mode === 'rush' ? '#f97316' : '#ef4444';
+      ctx.fillStyle = '#ef4444';
       ctx.fillRect(-18, -20, 36, 42);
       ctx.fillStyle = '#fde68a';
-      ctx.beginPath(); ctx.arc(0, -32, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, -32, 12, 0, Math.PI * 2);
+      ctx.fill();
       ctx.fillStyle = '#ffffff';
-      ctx.beginPath(); ctx.arc(-24, -6, 7, 0, Math.PI * 2); ctx.arc(24, -6, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.arc(-24, -6, 7, 0, Math.PI * 2);
+      ctx.arc(24, -6, 7, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
     }
 
     function drawTrajectoryPreview() {
       if (!isDragging || ball.moving || !gameActive) return;
-      const { targetX, targetY, curve, power, dist } = getShotPreview();
-      if (dist < CONFIG.minDragDist) return;
-
+      const { targetX, targetY, curve } = getShotPreview();
       ctx.save();
       ctx.setLineDash([7, 7]);
-      ctx.strokeStyle = power > 0.8 ? 'rgba(249, 115, 22, 0.9)' : 'rgba(253, 224, 71, 0.85)';
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(ball.startX, ball.startY);
@@ -1096,41 +651,22 @@
       ctx.quadraticCurveTo(ctrlX, ctrlY, targetX, targetY);
       ctx.stroke();
 
-      if (wind !== 0) {
-        ctx.strokeStyle = 'rgba(125, 211, 252, 0.65)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(ball.startX, ball.startY);
-        ctx.quadraticCurveTo(ctrlX + wind, ctrlY, targetX + wind * 0.45, targetY);
-        ctx.stroke();
-      }
-
+      const curvePct = Math.round((Math.abs(curve) / 95) * 100);
       ctx.setLineDash([]);
-      ctx.strokeStyle = power > 0.8 ? '#ef4444' : power > 0.55 ? '#f59e0b' : '#22c55e';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.arc(ball.startX, ball.startY, ball.r + 8, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * power);
-      ctx.stroke();
-
-      const curvePct = Math.round((Math.abs(curve) / CONFIG.maxCurve) * 100);
-      const powerPct = Math.round(power * 100);
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
-      ctx.fillRect(110, 558, 260, 24);
-      ctx.fillStyle = power > 0.8 ? '#fb923c' : '#fde047';
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
+      ctx.fillRect(150, 560, 180, 22);
+      ctx.fillStyle = '#fde047';
       ctx.font = 'bold 12px Segoe UI, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(`قوة: ${powerPct}%  |  انحناء: ${curvePct}%`, 240, 574);
+      ctx.fillText(`انحناء: ${curvePct}%`, 240, 575);
       ctx.restore();
     }
 
     function drawBall() {
-      ballTrail.forEach((pt, idx) => {
-        const alpha = (idx + 1) / (ballTrail.length + 1) * 0.45;
-        ctx.fillStyle = `rgba(253, 224, 71, ${alpha})`;
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, ball.r * 0.65, 0, Math.PI * 2);
-        ctx.fill();
-      });
+      ctx.fillStyle = 'rgba(0,0,0,0.3)';
+      ctx.beginPath();
+      ctx.ellipse(ball.x, ball.y + ball.r * 0.9, ball.r * 0.9, ball.r * 0.35, 0, 0, Math.PI * 2);
+      ctx.fill();
 
       ctx.save();
       ctx.translate(ball.x, ball.y);
@@ -1142,337 +678,257 @@
       ctx.strokeStyle = '#0f172a';
       ctx.lineWidth = 2;
       ctx.stroke();
-
       ctx.fillStyle = '#0f172a';
       ctx.beginPath();
       ctx.arc(0, 0, ball.r * 0.36, 0, Math.PI * 2);
       ctx.fill();
+      ctx.fillRect(-ball.r * 0.12, -ball.r * 0.9, ball.r * 0.24, ball.r * 0.4);
       ctx.restore();
     }
 
-    function drawConfettiAndFloat() {
-      confettiPool.forEach(p => {
-        if (!p.active) return;
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.28;
-        p.life -= 0.022;
-        if (p.life <= 0) { p.active = false; return; }
-        ctx.globalAlpha = Math.max(0, p.life);
+    function drawEffects() {
+      confetti.forEach(p => {
+        ctx.globalAlpha = p.life;
         ctx.fillStyle = p.color;
-        ctx.fillRect(p.x, p.y, p.size, p.size * 0.65);
+        ctx.fillRect(p.x, p.y, p.size, p.size);
       });
       ctx.globalAlpha = 1;
 
-      if (floatingText && floatingText.life > 0) {
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, floatingText.life);
-        ctx.fillStyle = floatingText.color;
-        ctx.font = 'bold 20px Segoe UI, sans-serif';
+      if (floatingText) {
+        ctx.globalAlpha = floatingText.life;
+        ctx.font = 'bold 26px Segoe UI, sans-serif';
         ctx.textAlign = 'center';
+        ctx.fillStyle = floatingText.color;
         ctx.fillText(floatingText.text, 240, floatingText.y);
-        ctx.restore();
-        floatingText.y -= 1.2;
-        floatingText.life -= 0.022;
+        ctx.globalAlpha = 1;
       }
     }
 
-    function finishShot(outcome, pointsEarned = 0, reasonText = '') {
+    function finalizeShot() {
+      if (shotSettled) return;
+      shotSettled = true;
       ball.moving = false;
+      ball.bouncing = false;
 
-      if (outcome === 'goal') {
-        combo += 1;
-        goalsInRound += 1;
-        totalGoals += 1;
-        if (combo > maxComboSaved) maxComboSaved = combo;
-        score += pointsEarned;
+      const hitWall = wall.active &&
+        ball.x > wall.x && ball.x < wall.x + wall.w &&
+        ball.y > wall.y && ball.y < wall.y + wall.h + 15;
+
+      const inGoal =
+        ball.x > goal.x + 6 &&
+        ball.x < goal.x + goal.w - 6 &&
+        ball.y > goal.y + 4 &&
+        ball.y < goal.y + goal.h + 12;
+
+      const isTopBin = inGoal &&
+        ball.y < goal.y + 42 &&
+        (ball.x < goal.x + 56 || ball.x > goal.x + goal.w - 56);
+
+      const isCurved = Math.abs(ball.curve) > 26;
+
+      const saved =
+        Math.abs(ball.x - keeper.x) < 35 &&
+        Math.abs(ball.y - keeper.y) < 38;
+
+      shotsLeft = Math.max(0, shotsLeft - 1);
+
+      if (hitWall) {
+        combo = 0;
+        shakeTime = 12;
+        if (msgEl) msgEl.textContent = 'اصطدمت بحائط الصد! 🧱';
+        showFloat('حائط صد!', '#f87171');
+        playSave();
+        playVibration('save');
+      } else if (inGoal && !saved) {
+        combo++;
+        goalsInRound++;
+        totalGoals++;
         safeStorageSet('total_football_goals', totalGoals);
-        safeStorageSet('max_football_combo', maxComboSaved);
-        netShake = 1;
-        crowdFlash = 1;
-        spawnConfetti(ball.x, ball.y);
-        playGoal(pointsEarned >= 4);
-        playVibration(pointsEarned >= 4 ? 'goal-bonus' : 'goal');
-        showFloat(`+${pointsEarned} هدف!`, '#fde047');
-        msgEl.textContent = reasonText || `هدف رائع! +${pointsEarned}`;
 
-        if (gameMode === 'classic' && goalsInRound >= CONFIG.qualifyGoals) {
-          level += 1;
-          goalsInRound = 0;
-          shotsLeft = Math.max(shotsLeft, CONFIG.shotsPerRound);
-          keeper.speed = Math.min(6.2, keeper.speed + 0.55);
-          keeper.mode = CONFIG.keeperModes[(level - 1) % CONFIG.keeperModes.length];
-          wall.active = level >= 2;
-          pickChallenge();
-          rollBonusTarget();
-          updateWind();
-          playWhistle();
-          msgEl.textContent = `🎉 تأهلت إلى المستوى ${level}!`;
-        }
+        let gained = isTopBin ? 2 : 1;
+        if (currentChallenge.id === 'topbins' && isTopBin) gained += currentChallenge.bonus;
+        if (currentChallenge.id === 'curve' && isCurved) gained += currentChallenge.bonus;
+        if (currentChallenge.id === 'wall' && wall.active) gained += currentChallenge.bonus;
+        if (combo >= 3) gained += 1;
+
+        score += gained;
+        netShake = 1.25;
+        spawnConfetti(ball.x, ball.y);
+        const isBonusGoal = isTopBin || isCurved;
+        playGoal(isBonusGoal);
+        playVibration(isBonusGoal ? 'goal-bonus' : 'goal');
+        if (msgEl) msgEl.textContent = `جووول! +${gained} نقطة ⚽`;
+        showFloat(`+${gained} هدف!`, '#4ade80');
+        pickChallenge();
+      } else if (saved) {
+        combo = 0;
+        shakeTime = 12;
+        if (msgEl) msgEl.textContent = 'تصدى لها الحارس! 🧤';
+        showFloat('تصدّي!', '#f87171');
+        playSave();
+        playVibration('save');
       } else {
         combo = 0;
-        if (outcome === 'post') {
-          shakeTime = 0.25;
-          playPostHit();
-          playVibration('post');
-          showFloat('القائم!', '#fb923c');
-          msgEl.textContent = 'اصطدمت بالقائم!';
+        if (msgEl) msgEl.textContent = 'خارج المرمى!';
+        showFloat('خارج المرمى', '#cbd5e1');
+        playSave();
+        playVibration('save');
+      }
+
+      if (shotsLeft <= 0) {
+        if (goalsInRound >= 3) {
+          level++;
+          shotsLeft = 5;
+          goalsInRound = 0;
+          keeper.speed += 0.65;
+          keeper.mode = level % 2 === 0 ? 'fake' : 'late';
+          wall.active = level >= 2;
+          wall.x = 120 + Math.random() * 170;
+          if (msgEl) msgEl.textContent = `ترقية للمستوى ${level}!`;
+          playWhistle();
         } else {
-          playSave();
-          playVibration('save');
-          showFloat('تصدٍ!', '#f87171');
-          msgEl.textContent = reasonText || 'تصدى الحارس أو ضاعت الكرة.';
+          updateHUD();
+          pendingEndTimer = setTimeout(endMatch, 700);
+          return;
         }
       }
 
       updateHUD();
-
-      if (gameMode === 'classic') {
-        if (shotsLeft <= 0) {
-          endTimer = setTimeout(endMatch, 900);
-          return;
-        }
-      }
-      resetTimer = setTimeout(() => {
-        if (!gameActive) return;
-        rollBonusTarget();
-        updateWind();
-        resetBall();
-      }, 950);
+      pendingResetTimer = setTimeout(resetBall, 700);
     }
 
-    function update(now) {
-      if (isPausedByTab) return;
-      const dt = Math.min(0.05, (now - lastTickTime) / 1000 || 0.016);
-      lastTickTime = now;
-      windPhase += dt * 18;
-
-      if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
-      if (netShake > 0) netShake = Math.max(0, netShake - dt * 2.2);
-      if (crowdFlash > 0) crowdFlash = Math.max(0, crowdFlash - dt * 1.4);
-
-      if (hitStopFrames > 0) {
-        hitStopFrames -= 1;
-        return;
-      }
-
-      if (gameActive && gameMode === 'time') {
-        timeLeft -= dt;
-        updateHUD();
-        if (timeLeft <= 0) {
-          timeLeft = 0;
-          endMatch();
-          return;
-        }
-      }
-
-      if (gameActive && gameMode === 'classic' && level >= 3 && !ball.moving && !isDragging) {
-        shotClock -= dt;
-        updateHUD();
-        if (shotClock <= 0) {
-          shotsLeft = Math.max(0, shotsLeft - 1);
-          combo = 0;
-          msgEl.textContent = 'انتهى وقت التسديدة!';
-          updateHUD();
-          if (shotsLeft <= 0) { endMatch(); return; }
-          resetBall();
-        }
-      }
-
-      if (!keeper.diving) {
-        keeper.x += keeper.speed * keeper.dir;
-        if (keeper.x > goal.x + goal.w - 30) { keeper.x = goal.x + goal.w - 30; keeper.dir = -1; }
-        if (keeper.x < goal.x + 30) { keeper.x = goal.x + 30; keeper.dir = 1; }
-      } else {
+    function update() {
+      if (keeper.diving) {
         keeper.x += (keeper.diveTargetX - keeper.x) * 0.14;
-        keeper.tilt = (keeper.diveTargetX - keeper.x) * 0.022;
-      }
-
-      if (wall.active && wall.jumping) {
-        wall.y += wall.jumpVel;
-        wall.jumpVel += 0.65;
-        if (wall.y >= wall.baseY) {
-          wall.y = wall.baseY;
-          wall.jumping = false;
-        }
+        keeper.tilt = keeper.diveTargetX > keeper.x ? 0.55 : -0.55;
+      } else {
+        keeper.x += keeper.speed * keeper.dir;
+        if (keeper.x > goal.x + goal.w - 30 || keeper.x < goal.x + 30) keeper.dir *= -1;
       }
 
       if (ball.moving) {
-        ball.progress += ball.speed;
-        const t = Math.min(1, ball.progress);
+        ball.progress += 0.042;
+        const t = Math.min(ball.progress, 1);
         const ctrlX = (ball.startX + ball.targetX) / 2 + ball.curve;
         const ctrlY = (ball.startY + ball.targetY) / 2;
 
-        const inv = 1 - t;
-        const bx = inv * inv * ball.startX + 2 * inv * t * ctrlX + t * t * ball.targetX + wind * t * 0.42;
-        const by = inv * inv * ball.startY + 2 * inv * t * ctrlY + t * t * ball.targetY;
+        ball.x = (1 - t) * (1 - t) * ball.startX + 2 * (1 - t) * t * ctrlX + t * t * ball.targetX;
+        ball.y = (1 - t) * (1 - t) * ball.startY + 2 * (1 - t) * t * ctrlY + t * t * ball.targetY;
+        ball.r = 16 - 6 * t;
+        ball.angle += 0.36;
 
-        ball.x = bx;
-        ball.y = by;
-        ball.r = 16 * (1 - t * 0.34);
-        ball.angle += 0.35;
-        ballTrail.push({ x: ball.x, y: ball.y });
-        if (ballTrail.length > 9) ballTrail.shift();
+        const hitPost =
+          (Math.abs(ball.y - goal.y) < 12 && ball.x >= goal.x - 8 && ball.x <= goal.x + goal.w + 8) ||
+          (Math.abs(ball.x - goal.x) < 10 && ball.y >= goal.y && ball.y <= goal.y + goal.h) ||
+          (Math.abs(ball.x - (goal.x + goal.w)) < 10 && ball.y >= goal.y && ball.y <= goal.y + goal.h);
 
-        if (wall.active && !ball.hitWallFlag && t > 0.35 && t < 0.65) {
-          if (ball.x > wall.x && ball.x < wall.x + wall.w && ball.y < wall.y + wall.h && ball.y > wall.y - 25) {
-            ball.hitWallFlag = true;
-            hitStopFrames = 3;
-            finishShot('save', 0, 'أوقفها حائط الصد!');
-            return;
-          }
+        if (hitPost && t > 0.72 && !ball.bouncing) {
+          ball.bouncing = true;
+          ball.moving = false;
+          ball.vx = (Math.random() - 0.5) * 9;
+          ball.vy = 6;
+          shakeTime = 14;
+          playPostHit();
+          playVibration('post');
+          showFloat('عارضة!', '#fbbf24');
+          pendingResetTimer = setTimeout(finalizeShot, 320);
+        } else if (t >= 1) {
+          ball.moving = false;
+          finalizeShot();
         }
+      } else if (ball.bouncing) {
+        ball.x += ball.vx;
+        ball.y += ball.vy;
+        ball.vy += 0.35;
+      }
 
-        const hitLeftPost = distToSegment(ball.x, ball.y, goal.x, goal.y, goal.x, goal.y + goal.h) < ball.r + 4;
-        const hitRightPost = distToSegment(ball.x, ball.y, goal.x + goal.w, goal.y, goal.x + goal.w, goal.y + goal.h) < ball.r + 4;
-        const hitCrossbar = distToSegment(ball.x, ball.y, goal.x, goal.y, goal.x + goal.w, goal.y) < ball.r + 4;
-        if ((hitLeftPost || hitRightPost || hitCrossbar) && !ball.hitPostFlag) {
-          ball.hitPostFlag = true;
-          hitStopFrames = 4;
-          finishShot('post');
-          return;
-        }
+      if (shakeTime > 0) shakeTime--;
+      if (netShake > 0) netShake = Math.max(0, netShake - 0.04);
 
-        if (bonusTarget.active && Math.hypot(ball.x - bonusTarget.x, ball.y - bonusTarget.y) < ball.r + bonusTarget.r) {
-          bonusTarget.active = false;
-          if (bonusTarget.reward === 'shot' && gameMode === 'classic') {
-            shotsLeft += 1;
-            showFloat('+1 محاولة!', '#38bdf8');
-          } else {
-            score += 2;
-            showFloat('مضاعفة +2!', '#fde047');
-          }
-        }
+      confetti = confetti.filter(p => p.life > 0);
+      confetti.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.25;
+        p.life -= 0.025;
+      });
 
-        if (t >= 1) {
-          const inGoal = ball.x > goal.x + 6 && ball.x < goal.x + goal.w - 6 && ball.y > goal.y + 4 && ball.y < goal.y + goal.h + 12;
-          const savedByKeeper = Math.abs(ball.x - keeper.x) < 30 && Math.abs(ball.y - keeper.y) < 32;
-
-          if (inGoal && !savedByKeeper) {
-            let pts = 2 + (combo >= 2 ? 1 : 0);
-            const isTopBins = (ball.x < goal.x + 56 || ball.x > goal.x + goal.w - 56) && ball.y < goal.y + 44;
-            if (currentChallenge.id === 'topbins' && isTopBins) pts += currentChallenge.bonus;
-            if (currentChallenge.id === 'curve' && Math.abs(ball.curve) > 45) pts += currentChallenge.bonus;
-            if (currentChallenge.id === 'wall' && wall.active) pts += currentChallenge.bonus;
-            finishShot('goal', pts);
-          } else {
-            finishShot('save');
-          }
-        }
+      if (floatingText) {
+        floatingText.y -= 1.2;
+        floatingText.life -= 0.02;
+        if (floatingText.life <= 0) floatingText = null;
       }
     }
 
-    function render() {
+    function loop() {
       ctx.save();
-      if (shakeTime > 0) {
-        ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
-      }
+      if (shakeTime > 0) ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
       drawField();
       drawGoal();
       drawKeeper();
       drawWall();
       drawTrajectoryPreview();
       drawBall();
-      drawConfettiAndFloat();
+      drawEffects();
       ctx.restore();
+      update();
+      requestAnimationFrame(loop);
     }
 
-    function loop(now) {
-      update(now);
-      render();
-      rafId = requestAnimationFrame(loop);
-    }
-
-    function toCanvasCoords(e) {
+    function getCanvasPoint(clientX, clientY) {
       const rect = canvas.getBoundingClientRect();
       return {
-        x: ((e.clientX - rect.left) / rect.width) * CONFIG.baseW,
-        y: ((e.clientY - rect.top) / rect.height) * CONFIG.baseH
+        x: (clientX - rect.left) * (BASE_W / rect.width),
+        y: (clientY - rect.top) * (BASE_H / rect.height)
       };
     }
 
     canvas.addEventListener('pointerdown', (e) => {
-      if (!gameActive || ball.moving || activePointerId !== null) return;
-      const pt = toCanvasCoords(e);
-      if (Math.hypot(pt.x - ball.startX, pt.y - ball.startY) < 75) {
-        activePointerId = e.pointerId;
-        canvas.setPointerCapture(e.pointerId);
-        isDragging = true;
-        dragStart = pt;
-        dragCurrent = pt;
-      }
+      if (!gameActive || ball.moving || ball.bouncing || shotSettled || shotsLeft <= 0) return;
+      activePointerId = e.pointerId;
+      canvas.setPointerCapture(e.pointerId);
+      isDragging = true;
+      const p = getCanvasPoint(e.clientX, e.clientY);
+      dragStart = p;
+      dragCurrent = p;
     });
 
     canvas.addEventListener('pointermove', (e) => {
       if (!isDragging || e.pointerId !== activePointerId) return;
-      dragCurrent = toCanvasCoords(e);
+      dragCurrent = getCanvasPoint(e.clientX, e.clientY);
     });
 
     function releasePointer(e) {
       if (!isDragging || e.pointerId !== activePointerId) return;
-      const { targetX, targetY, curve, power, dist } = getShotPreview();
       isDragging = false;
       activePointerId = null;
 
-      if (dist < CONFIG.minDragDist) return;
-
-      totalShots += 1;
-      safeStorageSet('total_football_shots', totalShots);
-
-      if (gameMode === 'classic') {
-        shotsLeft = Math.max(0, shotsLeft - 1);
-      }
-
+      const { targetX, targetY, curve } = getShotPreview();
       ball.targetX = targetX;
       ball.targetY = targetY;
       ball.curve = curve;
-      ball.power = power;
-      ball.speed = 0.034 + power * 0.026;
-      ball.progress = 0;
       ball.moving = true;
+      playKick();
 
       keeper.diving = true;
-      const fakeOffset = keeper.mode === 'fake' ? -Math.sign(targetX - keeper.x) * 35 : 0;
-      keeper.diveTargetX = Math.max(goal.x + 28, Math.min(goal.x + goal.w - 28, targetX + fakeOffset));
-      if (wall.active && Math.random() < 0.72) {
-        wall.jumping = true;
-        wall.jumpVel = -8.5;
+      if (keeper.mode === 'fake') {
+        keeper.diveTargetX = targetX > 240 ? goal.x + 45 : goal.x + goal.w - 45;
+      } else {
+        keeper.diveTargetX = Math.random() < 0.5
+          ? targetX + (Math.random() - 0.5) * 35
+          : goal.x + 35 + Math.random() * (goal.w - 70);
       }
-
-      playKick(power);
-      updateHUD();
     }
 
     canvas.addEventListener('pointerup', releasePointer);
     canvas.addEventListener('pointercancel', releasePointer);
 
+    menuBtn?.addEventListener('click', openMenu);
+    startBtn?.addEventListener('click', startMatch);
+    restartBtn?.addEventListener('click', startMatch);
+
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') openMenu();
-      if (e.key === 'm' || e.key === 'M') toggleMute();
-      if (e.key === 'r' || e.key === 'R') startMatch();
-    });
-
-    document.addEventListener('visibilitychange', () => {
-      isPausedByTab = document.hidden;
-      if (!document.hidden) lastTickTime = performance.now();
-    });
-
-    menuBtn.addEventListener('click', openMenu);
-    startBtn.addEventListener('click', startMatch);
-    restartBtn.addEventListener('click', startMatch);
-
-    let deferredPrompt = null;
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      installBtn.style.display = 'inline-block';
-    });
-    installBtn.addEventListener('click', async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      installBtn.style.display = 'none';
     });
 
     if ('serviceWorker' in navigator) {
@@ -1492,7 +948,7 @@
             newWorker.addEventListener('statechange', () => {
               if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
                 newWorker.postMessage({ type: 'SKIP_WAITING' });
-                msgEl.textContent = 'تم تجهيز تحديث جديد للعبة!';
+                if (msgEl) msgEl.textContent = 'تم تجهيز تحديث جديد للعبة!';
               }
             });
           });
@@ -1500,10 +956,21 @@
       });
     }
 
-    renderStatsBox();
-    renderLocalBoard();
-    lastTickTime = performance.now();
-    rafId = requestAnimationFrame(loop);
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (installBtn) installBtn.style.display = 'inline-block';
+    });
+    installBtn?.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      if (installBtn) installBtn.style.display = 'none';
+    });
+
+    loop();
   </script>
 </body>
 </html>
