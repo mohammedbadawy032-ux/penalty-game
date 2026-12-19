@@ -6,6 +6,7 @@
   <title>بطل الركلات - لعبة كرة قدم</title>
   <meta name="theme-color" content="#14532d" />
   <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body {
@@ -62,6 +63,7 @@
       transition: transform 0.1s;
     }
     button:active { transform: scale(0.95); }
+    #muteBtn { background: #334155; color: #fff; }
     #installBtn { display: none; background: #22c55e; color: #fff; }
     .hint {
       margin-top: 8px;
@@ -83,6 +85,7 @@
 
   <div class="controls">
     <button id="restartBtn">إعادة اللعب</button>
+    <button id="muteBtn">🔊 الصوت: شغال</button>
     <button id="installBtn">تثبيت اللعبة</button>
   </div>
   <div class="hint" id="msg">اضغط أو المس المرمى لتسديد الكرة!</div>
@@ -95,7 +98,112 @@
     const bestEl = document.getElementById('best');
     const msgEl = document.getElementById('msg');
     const restartBtn = document.getElementById('restartBtn');
+    const muteBtn = document.getElementById('muteBtn');
 
+    // === نظام المؤثرات الصوتية (Web Audio API) ===
+    let audioCtx = null;
+    let isMuted = false;
+    let whistlePlayed = false;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    // صافرة البداية
+    function playWhistle() {
+      if (isMuted) return;
+      initAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(2600, now);
+      osc.frequency.linearRampToValueAtTime(2900, now + 0.08);
+      osc.frequency.setValueAtTime(2650, now + 0.16);
+      osc.frequency.linearRampToValueAtTime(2950, now + 0.25);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.18, now + 0.03);
+      gain.gain.setValueAtTime(0.18, now + 0.28);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.46);
+    }
+
+    // صوت تسديد الكرة
+    function playKick() {
+      if (isMuted) return;
+      initAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(160, now);
+      osc.frequency.exponentialRampToValueAtTime(45, now + 0.12);
+
+      gain.gain.setValueAtTime(0.3, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.13);
+    }
+
+    // صوت الهدف (نغمة احتفالية)
+    function playGoal() {
+      if (isMuted) return;
+      initAudio();
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, i) => {
+        const now = audioCtx.currentTime + i * 0.1;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      });
+    }
+
+    // صوت التصدي أو خروج الكرة
+    function playSave() {
+      if (isMuted) return;
+      initAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.exponentialRampToValueAtTime(90, now + 0.32);
+
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.35);
+    }
+
+    muteBtn.addEventListener('click', () => {
+      isMuted = !isMuted;
+      muteBtn.textContent = isMuted ? '🔇 الصوت: مكتوم' : '🔊 الصوت: شغال';
+    });
+
+    // === منطق اللعبة ===
     let score = 0;
     let shotsLeft = 5;
     let best = Number(localStorage.getItem('best_football_score') || 0);
@@ -127,24 +235,23 @@
       score = 0;
       shotsLeft = 5;
       keeper.speed = 3.2;
+      whistlePlayed = true;
       scoreEl.textContent = score;
       shotsEl.textContent = shotsLeft;
       msgEl.textContent = 'اضغط أو المس المرمى لتسديد الكرة!';
       resetBall();
+      playWhistle();
     }
 
     function drawField() {
-      // السماء والملعب
       ctx.fillStyle = '#0ea5e9';
       ctx.fillRect(0, 0, 480, 170);
 
-      // العشب المخطط
       for (let i = 0; i < 8; i++) {
         ctx.fillStyle = i % 2 === 0 ? '#16a34a' : '#15803d';
         ctx.fillRect(0, 170 + i * 55, 480, 55);
       }
 
-      // منطقة الجزاء
       ctx.strokeStyle = 'rgba(255,255,255,0.8)';
       ctx.lineWidth = 3;
       ctx.strokeRect(50, 210, 380, 190);
@@ -152,7 +259,6 @@
       ctx.arc(240, 400, 55, 0, Math.PI, false);
       ctx.stroke();
 
-      // نقطة الجزاء
       ctx.fillStyle = '#fff';
       ctx.beginPath();
       ctx.arc(240, 520, 4, 0, Math.PI * 2);
@@ -160,7 +266,6 @@
     }
 
     function drawGoal() {
-      // شبكة المرمى
       ctx.strokeStyle = 'rgba(255,255,255,0.35)';
       ctx.lineWidth = 1;
       for (let x = goal.x; x <= goal.x + goal.w; x += 15) {
@@ -176,22 +281,18 @@
         ctx.stroke();
       }
 
-      // العارضة والقائمين
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 7;
       ctx.strokeRect(goal.x, goal.y, goal.w, goal.h);
     }
 
     function drawKeeper() {
-      // جسم الحارس
       ctx.fillStyle = '#ef4444';
       ctx.fillRect(keeper.x - 18, keeper.y - 20, 36, 42);
-      // الرأس
       ctx.fillStyle = '#fde68a';
       ctx.beginPath();
       ctx.arc(keeper.x, keeper.y - 32, 12, 0, Math.PI * 2);
       ctx.fill();
-      // القفازات
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
       ctx.arc(keeper.x - 24, keeper.y - 5, 7, 0, Math.PI * 2);
@@ -200,13 +301,11 @@
     }
 
     function drawBall() {
-      // ظل الكرة
       ctx.fillStyle = 'rgba(0,0,0,0.25)';
       ctx.beginPath();
       ctx.ellipse(ball.x, ball.y + ball.r * 0.85, ball.r * 0.9, ball.r * 0.35, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // الكرة
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
       ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
@@ -215,7 +314,6 @@
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      // شكل خماسي بسيط داخل الكرة
       ctx.fillStyle = '#0f172a';
       ctx.beginPath();
       ctx.arc(ball.x, ball.y, ball.r * 0.38, 0, Math.PI * 2);
@@ -241,6 +339,7 @@
         scoreEl.textContent = score;
         keeper.speed += 0.5;
         msgEl.textContent = 'جووول رائع! ⚽🔥';
+        playGoal();
         if (score > best) {
           best = score;
           localStorage.setItem('best_football_score', best);
@@ -248,8 +347,10 @@
         }
       } else if (saved) {
         msgEl.textContent = 'تصدى لها الحارس! 🧤';
+        playSave();
       } else {
         msgEl.textContent = 'خارج المرمى! حاول مرة أخرى';
+        playSave();
       }
 
       if (shotsLeft <= 0) {
@@ -260,13 +361,11 @@
     }
 
     function update() {
-      // حركة الحارس
       keeper.x += keeper.speed * keeper.dir;
       if (keeper.x > goal.x + goal.w - 28 || keeper.x < goal.x + 28) {
         keeper.dir *= -1;
       }
 
-      // حركة الكرة عند التسديد
       if (ball.moving) {
         ball.progress += 0.045;
         ball.x = ball.startX + (ball.targetX - ball.startX) * ball.progress;
@@ -297,7 +396,13 @@
       const tx = (clientX - rect.left) * scaleX;
       const ty = (clientY - rect.top) * scaleY;
 
-      if (ty > 320) return; // التسديد باتجاه النصف العلوي فقط
+      if (ty > 320) return;
+
+      if (!whistlePlayed) {
+        whistlePlayed = true;
+        playWhistle();
+      }
+      playKick();
 
       ball.targetX = tx;
       ball.targetY = Math.max(goal.y + 10, Math.min(ty, goal.y + goal.h));
@@ -313,14 +418,12 @@
 
     restartBtn.addEventListener('click', resetGame);
 
-    // تسجيل Service Worker
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
 
-    // زر تثبيت PWA
     let deferredPrompt;
     const installBtn = document.getElementById('installBtn');
     window.addEventListener('beforeinstallprompt', (e) => {
