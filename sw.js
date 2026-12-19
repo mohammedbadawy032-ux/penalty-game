@@ -170,12 +170,15 @@ function renderLeaderboard() {
   const best = topScores[0]?.score || 0;
   if (bestEl) bestEl.textContent = best;
   if (ovTotal) ovTotal.textContent = totalGoals;
+  const activeTabBtn = document.querySelector('#boardTabs .board-tab.active');
+  const currentTab = activeTabBtn?.dataset.tab || 'classic';
+  if (currentTab !== 'local') return;
   if (!leaderboardEl) return;
   if (topScores.length === 0) {
-    leaderboardEl.innerHTML = '<li>لا توجد نتائج مسجلة بعد</li>';
+    leaderboardEl.innerHTML = '<li><span>لا توجد نتائج مسجلة بعد</span><span>—</span></li>';
   } else {
     leaderboardEl.innerHTML = topScores
-      .map((item, idx) => `<li>#${idx + 1} — ${item.score} نقطة (${item.date})</li>`)
+      .map((item, idx) => `<li><span>#${idx + 1} — ${item.score} نقطة</span><span>${item.date}</span></li>`)
       .join('');
   }
 }
@@ -187,6 +190,7 @@ clearStatsBtn?.addEventListener('click', () => {
   safeStorageRemove('top_football_scores');
   safeStorageRemove('total_football_goals');
   renderLeaderboard();
+  window.KickHeroCloud?.refreshBoard?.();
   if (msgEl) msgEl.textContent = 'تم مسح السجل المحلي.';
 });
 
