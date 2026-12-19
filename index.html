@@ -515,7 +515,6 @@
     const installBtn = document.getElementById('installBtn');
     const modeButtons = Array.from(document.querySelectorAll('.mode-btn'));
 
-    // === الصوت والاهتزاز ===
     let audioCtx = null;
     let isMuted = false;
 
@@ -643,7 +642,6 @@
       themeBtn.textContent = isNight ? '🌙 وضع ليلي' : '☀️ وضع نهاري';
     });
 
-    // === الإحصائيات المحلية ===
     let totalGoals = Math.max(0, Number(safeStorageGet('total_football_goals', '0')) || 0);
     let totalShots = Math.max(0, Number(safeStorageGet('total_football_shots', '0')) || 0);
     let maxComboSaved = Math.max(0, Number(safeStorageGet('max_football_combo', '0')) || 0);
@@ -1479,7 +1477,26 @@
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (refreshing) return;
+          refreshing = true;
+          window.location.reload();
+        });
+
+        navigator.serviceWorker.register('./sw.js').then((reg) => {
+          if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+          reg.addEventListener('updatefound', () => {
+            const newWorker = reg.installing;
+            if (!newWorker) return;
+            newWorker.addEventListener('statechange', () => {
+              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                newWorker.postMessage({ type: 'SKIP_WAITING' });
+                msgEl.textContent = 'تم تجهيز تحديث جديد للعبة!';
+              }
+            });
+          });
+        }).catch(() => {});
       });
     }
 
