@@ -203,17 +203,13 @@
     function safeStorageSet(key, value) {
       try {
         localStorage.setItem(key, String(value));
-      } catch {
-        // تجاهل الخطأ في التصفح الخاص أو عند حظر التخزين
-      }
+      } catch {}
     }
 
     function safeStorageRemove(key) {
       try {
         localStorage.removeItem(key);
-      } catch {
-        // تجاهل الخطأ
-      }
+      } catch {}
     }
 
     const scoreEl = document.getElementById('score');
@@ -235,7 +231,7 @@
     const themeBtn = document.getElementById('themeBtn');
     const muteBtn = document.getElementById('muteBtn');
 
-    // === الصوت ===
+    // === الصوت والاهتزاز اللمسي ===
     let audioCtx = null;
     let isMuted = false;
 
@@ -319,6 +315,16 @@
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
       osc.connect(gain); gain.connect(audioCtx.destination);
       osc.start(now); osc.stop(now + 0.34);
+    }
+
+    function playVibration(type) {
+      if (isMuted || typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
+      try {
+        if (type === 'goal-bonus') navigator.vibrate([60, 40, 90]);
+        else if (type === 'goal') navigator.vibrate([45, 40, 70]);
+        else if (type === 'post') navigator.vibrate(85);
+        else if (type === 'save') navigator.vibrate([35, 30, 35]);
+      } catch {}
     }
 
     muteBtn.addEventListener('click', () => {
@@ -629,7 +635,6 @@
       ctx.quadraticCurveTo(ctrlX, ctrlY, targetX, targetY);
       ctx.stroke();
 
-      // مؤشر قوة الانحناء
       const curvePct = Math.round((Math.abs(curve) / 95) * 100);
       ctx.setLineDash([]);
       ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
@@ -712,6 +717,7 @@
         msgEl.textContent = 'اصطدمت بحائط الصد! 🧱';
         showFloat('حائط صد!', '#f87171');
         playSave();
+        playVibration('save');
       } else if (inGoal && !saved) {
         combo++;
         goalsInRound++;
@@ -727,7 +733,9 @@
         score += gained;
         netShake = 1.25;
         spawnConfetti(ball.x, ball.y);
-        playGoal(isTopBin || isCurved);
+        const isBonusGoal = isTopBin || isCurved;
+        playGoal(isBonusGoal);
+        playVibration(isBonusGoal ? 'goal-bonus' : 'goal');
         msgEl.textContent = `جووول! +${gained} نقطة ⚽`;
         showFloat(`+${gained} هدف!`, '#4ade80');
         pickChallenge();
@@ -737,11 +745,13 @@
         msgEl.textContent = 'تصدى لها الحارس! 🧤';
         showFloat('تصدّي!', '#f87171');
         playSave();
+        playVibration('save');
       } else {
         combo = 0;
         msgEl.textContent = 'خارج المرمى!';
         showFloat('خارج المرمى', '#cbd5e1');
         playSave();
+        playVibration('save');
       }
 
       if (shotsLeft <= 0) {
@@ -798,6 +808,7 @@
           ball.vy = 6;
           shakeTime = 14;
           playPostHit();
+          playVibration('post');
           showFloat('عارضة!', '#fbbf24');
           setTimeout(finalizeShot, 320);
         } else if (t >= 1) {
