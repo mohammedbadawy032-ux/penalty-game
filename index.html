@@ -211,7 +211,7 @@
     .btn-share { background: #0ea5e9; color: #fff; }
     .btn-reset-stats { background: #475569; color: #fff; font-size: 0.78rem; padding: 7px 12px; }
     .btn-reset-stats.confirm { background: #dc2626; }
-    #muteBtn, #themeBtn, #logoutBtn { background: #334155; color: #fff; }
+    #muteBtn, #themeBtn, #logoutBtn, #menuBtn { background: #334155; color: #fff; }
     #installBtn { display: none; background: #3b82f6; color: #fff; }
     .hint {
       margin-top: 8px;
@@ -283,12 +283,13 @@
   </div>
 
   <div class="controls">
+    <button id="menuBtn" type="button">🏠 القائمة</button>
     <button id="restartBtn" type="button">إعادة اللعب</button>
     <button id="themeBtn" type="button">🌙 وضع ليلي</button>
     <button id="muteBtn" type="button">🔊 الصوت: شغال</button>
     <button id="installBtn" type="button">تثبيت اللعبة</button>
   </div>
-  <div class="hint" id="msg">اسحب الكرة نحو المرمى! (M: كتم | R: إعادة)</div>
+  <div class="hint" id="msg">اسحب الكرة نحو المرمى! (Esc: القائمة | M: كتم | R: إعادة)</div>
 
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
@@ -504,10 +505,10 @@
     const ovMaxCombo = document.getElementById('ovMaxCombo');
     const ovAccuracy = document.getElementById('ovAccuracy');
     const ovMode = document.getElementById('ovMode');
-    const leaderboardEl = document.getElementById('leaderboard');
     const startBtn = document.getElementById('startBtn');
     const shareBtn = document.getElementById('shareBtn');
     const clearStatsBtn = document.getElementById('clearStatsBtn');
+    const menuBtn = document.getElementById('menuBtn');
     const restartBtn = document.getElementById('restartBtn');
     const themeBtn = document.getElementById('themeBtn');
     const muteBtn = document.getElementById('muteBtn');
@@ -878,6 +879,21 @@
       wall.y = wall.baseY;
       wall.jumpVel = 0;
       shotClock = CONFIG.shotClockSeconds;
+    }
+
+    function openMenu() {
+      clearTimers();
+      gameActive = false;
+      isDragging = false;
+      activePointerId = null;
+      resetBall();
+      renderStatsBox();
+      window.KickHeroCloud?.refreshBoard();
+      ovTitle.textContent = '⚽ بطل الركلات';
+      ovDesc.textContent = 'اختر الوضع المناسب ثم اضغط «ابدأ المباراة».';
+      startBtn.textContent = 'ابدأ المباراة';
+      overlay.classList.remove('hidden');
+      msgEl.textContent = 'تم الرجوع إلى قائمة الأوضاع.';
     }
 
     function startMatch() {
@@ -1265,7 +1281,6 @@
         }
       }
 
-      // حركة الحارس
       if (!keeper.diving) {
         keeper.x += keeper.speed * keeper.dir;
         if (keeper.x > goal.x + goal.w - 30) { keeper.x = goal.x + goal.w - 30; keeper.dir = -1; }
@@ -1275,7 +1290,6 @@
         keeper.tilt = (keeper.diveTargetX - keeper.x) * 0.022;
       }
 
-      // قفز الحائط
       if (wall.active && wall.jumping) {
         wall.y += wall.jumpVel;
         wall.jumpVel += 0.65;
@@ -1285,7 +1299,6 @@
         }
       }
 
-      // حركة الكرة
       if (ball.moving) {
         ball.progress += ball.speed;
         const t = Math.min(1, ball.progress);
@@ -1303,7 +1316,6 @@
         ballTrail.push({ x: ball.x, y: ball.y });
         if (ballTrail.length > 9) ballTrail.shift();
 
-        // اصطدام الحائط
         if (wall.active && !ball.hitWallFlag && t > 0.35 && t < 0.65) {
           if (ball.x > wall.x && ball.x < wall.x + wall.w && ball.y < wall.y + wall.h && ball.y > wall.y - 25) {
             ball.hitWallFlag = true;
@@ -1313,7 +1325,6 @@
           }
         }
 
-        // اصطدام القائمين والعارضة
         const hitLeftPost = distToSegment(ball.x, ball.y, goal.x, goal.y, goal.x, goal.y + goal.h) < ball.r + 4;
         const hitRightPost = distToSegment(ball.x, ball.y, goal.x + goal.w, goal.y, goal.x + goal.w, goal.y + goal.h) < ball.r + 4;
         const hitCrossbar = distToSegment(ball.x, ball.y, goal.x, goal.y, goal.x + goal.w, goal.y) < ball.r + 4;
@@ -1324,7 +1335,6 @@
           return;
         }
 
-        // هدف إضافي
         if (bonusTarget.active && Math.hypot(ball.x - bonusTarget.x, ball.y - bonusTarget.y) < ball.r + bonusTarget.r) {
           bonusTarget.active = false;
           if (bonusTarget.reward === 'shot' && gameMode === 'classic') {
@@ -1439,6 +1449,7 @@
     canvas.addEventListener('pointercancel', releasePointer);
 
     window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') openMenu();
       if (e.key === 'm' || e.key === 'M') toggleMute();
       if (e.key === 'r' || e.key === 'R') startMatch();
     });
@@ -1448,14 +1459,10 @@
       if (!document.hidden) lastTickTime = performance.now();
     });
 
+    menuBtn.addEventListener('click', openMenu);
     startBtn.addEventListener('click', startMatch);
     restartBtn.addEventListener('click', startMatch);
-    themeBtn.addEventListener('click', () => {
-      isNight = !isNight;
-      themeBtn.textContent = isNight ? '🌙 وضع ليلي' : '☀️ وضع نهاري';
-    });
 
-    // === PWA Service Worker ===
     let deferredPrompt = null;
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
