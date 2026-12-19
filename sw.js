@@ -147,7 +147,7 @@ themeBtn?.addEventListener('click', () => {
   themeBtn.textContent = isNight ? '🌙 وضع ليلي' : '☀️ وضع نهاري';
 });
 
-// === الإحصائيات ولوحة الصدارة ===
+// === الإحصائيات المحلية ===
 let totalGoals = Number(safeStorageGet('total_football_goals', '0')) || 0;
 let topScores = [];
 try {
@@ -170,15 +170,12 @@ function renderLeaderboard() {
   const best = topScores[0]?.score || 0;
   if (bestEl) bestEl.textContent = best;
   if (ovTotal) ovTotal.textContent = totalGoals;
-  const activeTabBtn = document.querySelector('#boardTabs .board-tab.active');
-  const currentTab = activeTabBtn?.dataset.tab || 'classic';
-  if (currentTab !== 'local') return;
   if (!leaderboardEl) return;
   if (topScores.length === 0) {
-    leaderboardEl.innerHTML = '<li><span>لا توجد نتائج مسجلة بعد</span><span>—</span></li>';
+    leaderboardEl.innerHTML = '<li>لا توجد نتائج مسجلة بعد</li>';
   } else {
     leaderboardEl.innerHTML = topScores
-      .map((item, idx) => `<li><span>#${idx + 1} — ${item.score} نقطة</span><span>${item.date}</span></li>`)
+      .map((item, idx) => `<li>#${idx + 1} — ${item.score} نقطة (${item.date})</li>`)
       .join('');
   }
 }
@@ -190,7 +187,6 @@ clearStatsBtn?.addEventListener('click', () => {
   safeStorageRemove('top_football_scores');
   safeStorageRemove('total_football_goals');
   renderLeaderboard();
-  window.KickHeroCloud?.refreshBoard?.();
   if (msgEl) msgEl.textContent = 'تم مسح السجل المحلي.';
 });
 
@@ -297,10 +293,9 @@ function openMenu() {
   activePointerId = null;
   resetBall();
   if (ovTitle) ovTitle.textContent = '⚽ بطل الركلات';
-  if (ovDesc) ovDesc.textContent = 'اختر الوضع أو ابدأ مباراة جديدة.';
+  if (ovDesc) ovDesc.textContent = 'اسحب الكرة نحو المرمى للتحكم في الاتجاه والانحناء.';
   if (startBtn) startBtn.textContent = 'ابدأ المباراة';
   overlay?.classList.remove('hidden');
-  window.KickHeroCloud?.refreshBoard?.();
 }
 
 function startMatch() {
@@ -326,7 +321,6 @@ function endMatch() {
   clearRoundTimers();
   gameActive = false;
   saveScoreToBoard(score);
-  window.KickHeroCloud?.submitScore?.('classic', score);
   renderLeaderboard();
   if (ovTitle) ovTitle.textContent = score > 0 ? '🏆 انتهت المباراة!' : 'انتهت المحاولات';
   if (ovDesc) ovDesc.textContent = `وصلت إلى المستوى ${level} وحققت ${score} نقطة.`;
